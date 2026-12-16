@@ -648,6 +648,28 @@ a.hero:hover,a.hero:focus-visible{border-color:var(--acc);transform:translateY(-
 .srcstudy>summary small{font:13px Karla,system-ui,sans-serif;color:var(--soft);margin-left:10px}
 #srcStT{display:block;width:100%;box-sizing:border-box;min-height:280px;margin:4px 0 8px;padding:2px 0 0;border:0;border-radius:0;resize:none;overflow:hidden;background:transparent repeating-linear-gradient(to bottom,transparent 0,transparent 27px,var(--line) 27px,var(--line) 28px) local;color:var(--ink);font:16px/28px Karla,system-ui,sans-serif}
 #srcStT:focus{outline:none}
+.medbar{display:flex;align-items:center;gap:14px;margin:18px 0 0;padding:10px 18px;border-radius:16px;text-decoration:none;color:#fbe8b8;border:1px solid rgba(240,192,74,.45);background:linear-gradient(110deg,rgba(240,192,74,.30),rgba(200,140,40,.14) 60%,rgba(240,192,74,.06)),var(--panel);transition:border-color .15s,transform .15s}
+.medbar:hover,.medbar:focus-visible{border-color:#f0c04a;transform:translateY(-2px)}
+.medbar svg{width:40px;height:40px;flex:none}.medbar .mf{fill:#f0a83a}.medbar .mi{fill:#fff1c4}.medbar .mb{fill:#f3e9d8;stroke:#8a5e14;stroke-width:1.2}.medbar .mw{stroke:#3a2a10;stroke-width:2;stroke-linecap:round}
+.medbar b{display:block;font:20px Marcellus,serif;font-weight:400;color:#ffe3a0}.medbar i{display:block;font-style:normal;font-size:13px;color:#e9d3a2;opacity:.85}.medbar .go{margin-left:auto;color:#f0c04a;font-size:20px}
+.medh{font:32px Marcellus,serif;font-weight:400;margin:6px 0 2px;color:#ffe3a0}
+.medsc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:560px){.medsc{grid-template-columns:1fr}}
+.medsc button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--cloth2);color:var(--ink);font:inherit;cursor:pointer}
+.medsc button span{font-size:26px}.medsc button b{font-size:16px}.medsc button small{color:var(--soft);font-size:13px;line-height:1.35}
+.medsc button[aria-pressed=true]{border-color:#f0c04a;background:linear-gradient(140deg,rgba(240,192,74,.22),rgba(240,192,74,.05)),var(--cloth2)}
+.medmix{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}@media (max-width:560px){.medmix{grid-template-columns:1fr}}
+.medmix label{display:flex;align-items:center;gap:10px;margin:0}.medmix span{flex:none;width:100px;font-size:15px}.medmix input{flex:1;accent-color:#f0c04a}
+button.pri.medgo{background:#f0c04a;color:#2a1c05;border-color:#f0c04a;min-width:180px;font-size:18px}
+body.medon{overflow:hidden}
+.medrun{position:fixed;inset:0;z-index:200;background:#000;touch-action:none;-webkit-user-select:none;user-select:none}
+.medrun canvas{position:absolute;inset:0;display:block}
+.medhud{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);display:flex;justify-content:space-between;align-items:center;padding:0 18px;pointer-events:none}
+.medhud span{font:15px Karla,sans-serif;color:rgba(246,236,228,.45);letter-spacing:.08em}
+.medhud button{pointer-events:auto;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:rgba(246,236,228,.6);border-radius:999px;padding:6px 16px;min-height:36px;font:14px Karla,sans-serif}
+.medsum{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 40px);transform:translateX(-50%);width:min(92vw,420px);text-align:center;padding:22px;border-radius:18px;background:rgba(20,14,8,.82);border:1px solid rgba(240,192,74,.35);color:var(--ink);animation:medin .8s ease}
+.medsum p{font:26px Marcellus,serif;margin:0 0 4px;color:#ffe3a0}.medsum small{display:block;color:#e9d3a2;margin-bottom:14px}.medsum .row{justify-content:center}
+@keyframes medin{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translateX(-50%)}}
 .recapcta{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:-8px 0 24px;padding:14px 18px;border-radius:16px;border:1px solid #ffffff22;background:linear-gradient(120deg,#7a4a12,#b0466a 55%,#3a1d5c);color:#fff;font:inherit;cursor:pointer}
 .recapcta>span:first-child{font-size:30px}.recapcta b{display:block;font:20px/1.2 Marcellus,serif;font-weight:400}.recapcta small{opacity:.8}
 .wrapov{position:fixed;inset:0;z-index:8;background:#0b0507;display:grid;place-items:center}
@@ -706,6 +728,10 @@ a.hero:hover,a.hero:focus-visible{border-color:var(--acc);transform:translateY(-
 
 <main class="band"><div class="wrap">
 
+<section id="vMed" hidden><div class="nwrap hed medset" id="medBox"></div></section>
+<div id="medRun" class="medrun" hidden><canvas id="medCv"></canvas>
+  <div class="medhud" id="medHud"><span id="medT"></span><button type="button" id="medEnd">End</button></div>
+  <div class="medsum" id="medSum" hidden><p id="medSumT"></p><small id="medSumS"></small><div class="row"><button class="pri" id="medDone">Done</button><button class="ghost" id="medRefl">Write a reflection</button></div></div></div>
 <section id="vHome" hidden>
   <a class="hero" href="#calendar" aria-label="Open the moon calendar">
     <div id="hMoon" class="hmoon"></div>
@@ -729,6 +755,7 @@ a.hero:hover,a.hero:focus-visible{border-color:var(--acc);transform:translateY(-
     <a class="tile" href="#spells" data-sec="spells"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 21h14v20H17z" class="f1"/><path d="M17 21c0 4 3 4 3 7s3 0 3-3 3-1 3 1 5 2 5-5" class="f2"/><path d="M24 21v-4" class="ln" fill="none"/><path d="M24 4c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z" class="acc"/><path d="M12 42h24" class="ln" fill="none"/></svg><b>Spellbook</b><span>Your spells like recipes. Cast one and it’s logged in the journal.</span><i id="hc_spells"></i></a>
     <a class="tile" href="#patterns" data-sec="patterns"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 34L17 16 27 26 38 10M27 26l9 13" class="ln" fill="none"/><circle cx="8" cy="34" r="3" class="f1"/><circle cx="17" cy="16" r="3" class="f1"/><circle cx="27" cy="26" r="3.6" class="acc"/><circle cx="38" cy="10" r="3" class="f1"/><circle cx="36" cy="39" r="3" class="f1"/></svg><b>Patterns</b><span>What keeps showing up, by card, rune and moon.</span><i id="hc_patterns"></i></a>
   </div>
+  <a class="medbar" href="#meditate"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6c4 5 6 8 6 11.5a6 6 0 0 1-12 0C18 14 20 11 24 6z" class="mf"/><path d="M24 12c2 3 3 4.5 3 6.3a3 3 0 0 1-6 0c0-1.8 1-3.3 3-6.3z" class="mi"/><path d="M17 26h14v16H17z" class="mb"/><path d="M24 23v3" class="mw"/></svg><span><b>Meditate</b><i>Candle, water or breath · sit a while</i></span><span class="go" aria-hidden="true">→</span></a>
   <p class="hlast" id="hLast"></p>
   <div class="hbook" id="hBook"><button type="button" data-bk="sync">🔄 Sync &amp; settings</button></div>
 </section>
@@ -3238,11 +3265,188 @@ function drawHome(){PAD.show();drawHRead();drawHRecap();drawHBk();const d=new Da
  const last=[...R].sort((a,b)=>tkey(b).localeCompare(tkey(a)))[0];
  $('hLast').innerHTML=last?`Last in the book: <a href="#journal" id="hLastA">${esc(isCast(last)?'Cast: '+(last.spellName||'Spell'):isNote(last)?(last.title||'Journal entry'):isRune(last)?'Rune pull':((SP[last.spread]||{}).n||'Tarot reading'))}</a>, ${esc(new Date(last.date+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}))}.`:'Your book is empty. Pick a page and begin.';
  const a=$('hLastA');if(a)a.onclick=()=>{openId=last.id}}
+/* ---------- meditate ---------- */
+const MEDK='grimoire-med-v1';
+const MED={cfg:{scene:'candle',breath:'calm',mins:10,mix:{rain:0,fire:35,wind:0,stream:0,crickets:0,drone:20},bell:true,log:true,...(ls.get(MEDK,{})||{})},run:null};
+MED.cfg.mix={rain:0,fire:35,wind:0,stream:0,crickets:0,drone:20,...(MED.cfg.mix||{})};
+const MSC={candle:['🕯️','Candle','Gaze into a flame. Touch near it and it bends like you breathed on it.'],bowl:['💧','Scrying bowl','Dark water holding tonight’s moon. Tap or trace to ripple it.'],breath:['🌬️','Breath guide','A glowing orb that swells and settles with your breath.']};
+const MBR={calm:['Calm',[5.5,0,5.5,0],'In 5.5 · out 5.5, about 6 breaths a minute'],box:['Box',[4,4,4,4],'In 4 · hold 4 · out 4 · hold 4'],sleep:['4-7-8',[4,7,8,0],'In 4 · hold 7 · out 8, for winding down']};
+const MSN={rain:'🌧️ Rain',fire:'🔥 Fire',wind:'🌬️ Wind',stream:'💧 Stream',crickets:'🦗 Crickets',drone:'🎵 Drone'};
+const MTM=[3,5,10,15,20,30,0];
+const medSave=()=>ls.set(MEDK,MED.cfg);window.__med=MED;
+
+function drawMed(){const c=MED.cfg,ch=(k,v,l,on)=>`<button type="button" data-${k}="${v}" aria-pressed="${on}">${l}</button>`;
+ $('medBox').innerHTML=`<div class="row hbar"><a class="btn ghost" href="#home">← Home</a></div>
+ <h2 class="medh">Meditate</h2><p class="note" style="margin:0 0 6px">Pick a scene, a length and some sound, then settle in.</p>
+ <fieldset><legend>Visual</legend><div class="medsc">${Object.entries(MSC).map(([k,[i,n,d]])=>`<button type="button" data-msc="${k}" aria-pressed="${c.scene===k}"><span>${i}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+  <div id="medBr" ${c.scene==='breath'?'':'hidden'}><div class="flab">Breathing pattern</div><div class="chips">${Object.entries(MBR).map(([k,[n]])=>ch('mbr',k,n,c.breath===k)).join('')}</div><p class="note" style="margin:6px 0 0">${MBR[c.breath][2]}</p></div></fieldset>
+ <fieldset><legend>Time</legend><div class="chips">${MTM.map(m=>ch('mtm',m,m?m+' min':'Open-ended',c.mins===m)).join('')}</div></fieldset>
+ <fieldset><legend>Sound</legend><div class="medmix">${Object.entries(MSN).map(([k,n])=>`<label><span>${n}</span><input type="range" min="0" max="100" step="1" data-mix="${k}" value="${c.mix[k]||0}"></label>`).join('')}</div>
+  <div class="row" style="margin-top:6px"><button type="button" class="ghost sm" id="medPrev">▶ Preview sound</button><button type="button" class="ghost sm" id="medMute">Silence all</button></div>
+  <label class="chk"><input type="checkbox" id="medBell"${c.bell?' checked':''}> 🔔 Singing bowl at the start and end</label></fieldset>
+ <label class="chk"><input type="checkbox" id="medLog"${c.log?' checked':''}> 📓 Add it to my Journal when I finish</label>
+ <div class="row" style="margin:18px 0 40px"><button class="pri medgo" id="medGo">Begin</button></div>`}
+$('medBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,c=MED.cfg;
+ if(d.msc){c.scene=d.msc}else if(d.mbr){c.breath=d.mbr}else if(d.mtm!=null){c.mins=+d.mtm}
+ else if(b.id==='medMute'){for(const k in c.mix)c.mix[k]=0;medSnd.set(c.mix)}
+ else if(b.id==='medPrev'){if(medSnd.on){medSnd.stop(.6);b.textContent='▶ Preview sound'}else{medSnd.start(c.mix);b.textContent='■ Stop preview'}return}
+ else if(b.id==='medGo'){medSnd.stop(0);medStart();return}else return;
+ medSave();drawMed()});
+$('medBox').addEventListener('input',e=>{const r=e.target.closest('[data-mix]');if(!r)return;MED.cfg.mix[r.dataset.mix]=+r.value;medSnd.set(MED.cfg.mix);medSave()});
+$('medBox').addEventListener('change',e=>{if(e.target.id==='medBell')MED.cfg.bell=e.target.checked;if(e.target.id==='medLog')MED.cfg.log=e.target.checked;medSave()});
+
+/* sound: everything synthesized, so it works offline */
+const medSnd={ctx:null,on:false,ch:{},
+ init(){if(this.ctx)return this.ctx;const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;const x=this.ctx=new A();
+  this.master=x.createGain();this.master.gain.value=0;this.master.connect(x.destination);
+  const mk=(fn,s=4)=>{const b=x.createBuffer(1,x.sampleRate*s,x.sampleRate),d=b.getChannelData(0);fn(d);return b};
+  this.white=mk(d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1});
+  this.brown=mk(d=>{let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}});
+  this.pink=mk(d=>{let b0=0,b1=0,b2=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099;b1=.963*b1+w*.2965;b2=.57*b2+w*1.0526;d[i]=(b0+b1+b2+w*.1848)*.18}});
+  return x},
+ src(buf){const s=this.ctx.createBufferSource();s.buffer=buf;s.loop=true;s.start(0,Math.random()*3);return s},
+ lfo(f,amt,target){const o=this.ctx.createOscillator(),g=this.ctx.createGain();o.frequency.value=f;g.gain.value=amt;o.connect(g);g.connect(target);o.start();return o},
+ build(){const x=this.ctx,M=this.master,ch=this.ch,F=(t,f,q=1)=>{const n=x.createBiquadFilter();n.type=t;n.frequency.value=f;n.Q.value=q;return n};
+  const bus=k=>{const g=x.createGain();g.gain.value=0;g.connect(M);ch[k]={g,t:[]};return g};
+  {const g=bus('rain'),s=this.src(this.pink),h=F('highpass',500),l=F('lowpass',7000);s.connect(h);h.connect(l);l.connect(g)}
+  {const g=bus('wind'),s=this.src(this.brown),b=F('bandpass',500,.8),w=x.createGain();w.gain.value=.7;s.connect(b);b.connect(w);w.connect(g);this.lfo(.07,260,b.frequency);this.lfo(.11,.35,w.gain)}
+  {const g=bus('stream'),s=this.src(this.white);for(const [f,r] of [[700,.9],[1300,1.3],[2300,.7]]){const b=F('bandpass',f,3),w=x.createGain();w.gain.value=.22;s.connect(b);b.connect(w);w.connect(g);this.lfo(r*3.1,f*.25,b.frequency);this.lfo(r*1.7,.15,w.gain)}}
+  {const g=bus('fire'),s=this.src(this.brown),l=F('lowpass',380),w=x.createGain();w.gain.value=.9;s.connect(l);l.connect(w);w.connect(g);this.lfo(.3,.25,w.gain);ch.fire.hp=F('highpass',1800);ch.fire.hp.connect(g)}
+  {const g=bus('crickets');ch.crickets.hp=g}
+  {const g=bus('drone'),l=F('lowpass',900);l.connect(g);for(const [f,a] of [[110,.32],[110.6,.22],[164.8,.16],[220.3,.08]]){const o=x.createOscillator(),w=x.createGain();o.type='sine';o.frequency.value=f;w.gain.value=a;o.connect(w);w.connect(l);o.start()}this.lfo(.05,.12,g.gain)}
+  this.tick=setInterval(()=>this.events(),90)},
+ events(){if(!this.on)return;const x=this.ctx,t=x.currentTime,v=this.vol;
+  if(v.fire>0&&Math.random()<.18+v.fire*.25){const s=x.createBufferSource(),e=x.createGain();s.buffer=this.white;s.connect(e);e.connect(this.ch.fire.hp);const a=.15+Math.random()*.9,d=.004+Math.random()*.025,o=t+Math.random()*.09;
+   e.gain.setValueAtTime(0,o);e.gain.linearRampToValueAtTime(a,o+.002);e.gain.exponentialRampToValueAtTime(.001,o+d);s.start(o,Math.random()*3,d+.02)}
+  if(v.rain>0&&Math.random()<.5){const s=x.createBufferSource(),e=x.createGain(),b=x.createBiquadFilter();b.type='bandpass';b.frequency.value=2000+Math.random()*4000;b.Q.value=4;s.buffer=this.white;s.connect(b);b.connect(e);e.connect(this.ch.rain.g);
+   const o=t+Math.random()*.09;e.gain.setValueAtTime(.35+Math.random()*.5,o);e.gain.exponentialRampToValueAtTime(.001,o+.03);s.start(o,Math.random()*3,.05)}
+  if(v.crickets>0){this.ck=(this.ck||0)+1;if(this.ck%9===0){const f=4300+Math.random()*500;for(let n=0;n<3;n++){const o=x.createOscillator(),e=x.createGain();o.frequency.value=f;o.connect(e);e.connect(this.ch.crickets.hp);const s0=t+n*.055+Math.random()*.02;
+   e.gain.setValueAtTime(0,s0);e.gain.linearRampToValueAtTime(.05,s0+.008);e.gain.linearRampToValueAtTime(0,s0+.035);o.start(s0);o.stop(s0+.05)}}}},
+ set(mix){if(!this.ctx||!this.on)return;const t=this.ctx.currentTime,cur={rain:.8,wind:.9,stream:1,fire:1.1,crickets:1,drone:.5};this.vol={};
+  for(const k in this.ch){const v=Math.pow((mix[k]||0)/100,1.6);this.vol[k]=v;this.ch[k].g.gain.setTargetAtTime(v*(cur[k]||1),t,.4)}},
+ start(mix){const x=this.init();if(!x)return;if(x.state==='suspended')x.resume();if(!this.tick)this.build();this.on=true;this.set(mix);
+  const t=x.currentTime;this.master.gain.cancelScheduledValues(t);this.master.gain.setValueAtTime(this.master.gain.value,t);this.master.gain.linearRampToValueAtTime(.9,t+2.5)},
+ stop(fade=2){if(!this.ctx||!this.on)return;const t=this.ctx.currentTime,g=this.master.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+Math.max(.05,fade));
+  clearTimeout(this.offT);this.offT=setTimeout(()=>{this.on=false;for(const k in this.ch)this.ch[k].g.gain.value=0},fade*1000+80)},
+ bell(f=196){const x=this.init();if(!x)return;if(x.state==='suspended')x.resume();const t=x.currentTime+.05,out=x.createGain();out.gain.value=.5;out.connect(x.destination);
+  for(const [r,a,d] of [[1,.5,9],[1.004,.35,9],[2.74,.22,6],[2.745,.14,6],[5.2,.1,3.5],[8.6,.05,2]]){const o=x.createOscillator(),e=x.createGain();o.frequency.value=f*r;o.connect(e);e.connect(out);
+   e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(a,t+.012);e.gain.exponentialRampToValueAtTime(.0005,t+d);o.start(t);o.stop(t+d+.1)}},
+ drip(p=.5){const x=this.ctx;if(!x)return;const t=x.currentTime,o=x.createOscillator(),e=x.createGain(),f=500+p*700;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*2.2,t+.09);
+  o.connect(e);e.connect(x.destination);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.09,t+.005);e.gain.exponentialRampToValueAtTime(.0005,t+.18);o.start(t);o.stop(t+.2)},
+ hum:null,
+ breathTone(level){const x=this.ctx;if(!x)return;if(!this.hum){const o=x.createOscillator(),o2=x.createOscillator(),g=x.createGain(),l=x.createBiquadFilter();l.type='lowpass';l.frequency.value=600;
+   o.frequency.value=196;o2.frequency.value=293.7;o.connect(l);o2.connect(l);l.connect(g);g.gain.value=0;g.connect(x.destination);o.start();o2.start();this.hum={g,l}}
+  const t=x.currentTime;this.hum.g.gain.setTargetAtTime(.012+level*.05,t,.25);this.hum.l.frequency.setTargetAtTime(350+level*700,t,.25)},
+ humOff(){if(this.hum){this.hum.g.gain.setTargetAtTime(0,this.ctx.currentTime,.4)}}};
+
+/* the session */
+async function medStart(){const c=MED.cfg,el=$('medRun'),cv=$('medCv');el.hidden=false;document.body.classList.add('medon');
+ const R={scene:c.scene,breath:c.breath,mins:c.mins,t0:performance.now(),start:new Date(),dur:c.mins*60,done:false,end:0,gust:0,gx:0,rip:[],smoke:[],motes:[],nextDrip:4,lastPh:-1,raf:0};MED.run=R;
+ const m=moon(today(),hm(new Date()));R.moon=m;
+ try{R.lock=await navigator.wakeLock?.request('screen')}catch{}
+ if(c.bell)medSnd.bell();setTimeout(()=>{if(MED.run===R&&!R.done)medSnd.start(c.mix)},c.bell?1200:0);
+ $('medEnd').textContent='End';$('medSum').hidden=true;$('medHud').hidden=false;
+ const fit=()=>{const d=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*d;cv.height=innerHeight*d;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';R.d=d};fit();R.fit=fit;addEventListener('resize',fit);
+ for(let i=0;i<40;i++)R.motes.push({x:Math.random(),y:Math.random(),v:.004+Math.random()*.01,r:Math.random()*1.6+.4,p:Math.random()*6});
+ const loop=now=>{if(MED.run!==R)return;R.raf=requestAnimationFrame(loop);medFrame(R,now)};R.raf=requestAnimationFrame(loop)}
+const medEl=()=>(performance.now()-MED.run.t0)/1000;
+function medFrame(R,now){const cv=$('medCv'),g=cv.getContext('2d'),W=cv.width,H=cv.height,d=R.d,t=(now-R.t0)/1000;
+ const prog=R.dur?Math.min(1,t/R.dur):Math.min(.6,t/3600);
+ if(!R.done&&R.dur&&t>=R.dur)medFinish(true);
+ const left=R.dur?Math.max(0,R.dur-t):t,mm=Math.floor(left/60),ss=Math.floor(left%60);$('medT').textContent=R.done?'':`${mm}:${String(ss).padStart(2,'0')}`;
+ R.gust*=.96;
+ ({candle:medCandle,bowl:medBowl,breath:medBreath})[R.scene](R,g,W,H,d,t,prog)}
+const nz=(t,s)=>Math.sin(t*1.7+s)*.5+Math.sin(t*3.1+s*2)*.3+Math.sin(t*7.3+s*3)*.2;
+function medCandle(R,g,W,H,d,t,prog){
+ const cx=W/2,base=H*.86,cw=Math.min(W*.2,110*d),full=H*.42,ch=full*(1-prog*.65),top=base-ch;
+ const fl=R.done?Math.max(0,1-(t-R.end)/1.2):1,flick=.85+.15*nz(t*2.2,1)+(Math.random()-.5)*.06,lean=R.gust*R.gx*1.4+nz(t*.8,4)*.12;
+ g.fillStyle='#070403';g.fillRect(0,0,W,H);
+ const gr=g.createRadialGradient(cx,top-30*d,0,cx,top-30*d,Math.max(W,H)*.7);const a=.36*fl*flick;
+ gr.addColorStop(0,`rgba(255,170,70,${a})`);gr.addColorStop(.25,`rgba(160,80,25,${a*.45})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ /* table */
+ const tb=g.createLinearGradient(0,base,0,H);tb.addColorStop(0,`rgba(90,50,20,${.5*fl+.1})`);tb.addColorStop(1,'#050302');g.fillStyle=tb;g.fillRect(0,base,W,H-base);
+ const pool=g.createRadialGradient(cx,base,0,cx,base,cw*2.6);pool.addColorStop(0,`rgba(255,170,80,${.25*fl*flick})`);pool.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=pool;g.fillRect(cx-cw*3,base-10*d,cw*6,cw*2);
+ /* candle body */
+ const bd=g.createLinearGradient(cx-cw/2,0,cx+cw/2,0);bd.addColorStop(0,'#6d5a45');bd.addColorStop(.35,'#efe2c8');bd.addColorStop(.6,'#e2cfae');bd.addColorStop(1,'#4d3d2d');
+ g.fillStyle=bd;g.beginPath();g.moveTo(cx-cw/2,base);g.lineTo(cx-cw/2,top+6*d);g.quadraticCurveTo(cx,top-4*d,cx+cw/2,top+6*d);g.lineTo(cx+cw/2,base);g.closePath();g.fill();
+ const lip=g.createRadialGradient(cx,top+4*d,0,cx,top+4*d,cw*.6);lip.addColorStop(0,`rgba(255,200,120,${.55*fl})`);lip.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=lip;g.fillRect(cx-cw/2,top-6*d,cw,cw*.5);
+ /* wick */
+ g.strokeStyle='#1b120c';g.lineWidth=2.5*d;g.beginPath();g.moveTo(cx,top+2*d);g.quadraticCurveTo(cx+lean*4*d,top-8*d,cx+lean*7*d,top-14*d);g.stroke();
+ if(fl>0){const fh=(96+26*nz(t*1.3,2))*d*flick*fl*(1-R.gust*.45),fw=19*d*fl*(1+R.gust*.3),fx=cx+lean*7*d,fy=top-12*d,tx=fx+lean*fh*.55+nz(t*3,7)*2*d;
+  const flame=(s,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(fx-fw*s,fy);g.bezierCurveTo(fx-fw*s*1.1,fy-fh*s*.45,tx-2*d,fy-fh*s*.8,tx,fy-fh*s);g.bezierCurveTo(tx+2*d,fy-fh*s*.8,fx+fw*s*1.1,fy-fh*s*.45,fx+fw*s,fy);g.arc(fx,fy,fw*s,0,Math.PI);g.fill()};
+  const halo=g.createRadialGradient(fx,fy-fh*.4,0,fx,fy-fh*.4,fh*1.3);halo.addColorStop(0,`rgba(255,190,90,${.5*fl})`);halo.addColorStop(1,'rgba(255,140,40,0)');g.fillStyle=halo;g.beginPath();g.arc(fx,fy-fh*.4,fh*1.3,0,7);g.fill();
+  g.globalCompositeOperation='lighter';flame(1,'rgba(255,120,30,.55)');flame(.78,'rgba(255,190,70,.8)');flame(.5,'rgba(255,245,200,.95)');
+  g.globalCompositeOperation='source-over';const bl=g.createRadialGradient(fx,fy,0,fx,fy,fw*.9);bl.addColorStop(0,'rgba(80,120,255,.55)');bl.addColorStop(1,'rgba(80,120,255,0)');g.fillStyle=bl;g.beginPath();g.arc(fx,fy,fw*.9,0,7);g.fill()}
+ if(R.done&&t-R.end<9&&Math.random()<.5)R.smoke.push({x:cx+lean*7*d,y:top-14*d,a:.5,s:Math.random()*6,r:2*d});
+ for(const p of R.smoke){p.y-=1.1*d;p.x+=Math.sin(p.y/(22*d)+p.s)*.9*d;p.a*=.985;p.r+=.16*d;const sg=g.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*2.2);sg.addColorStop(0,`rgba(200,200,205,${p.a*.16})`);sg.addColorStop(1,'rgba(200,200,205,0)');g.fillStyle=sg;g.beginPath();g.arc(p.x,p.y,p.r*2.2,0,7);g.fill()}
+ R.smoke=R.smoke.filter(p=>p.a>.02);
+ motes(R,g,W,H,d,t,`255,200,130`,.25*fl+.05)}
+function motes(R,g,W,H,d,t,rgb,a){for(const m of R.motes){m.y-=m.v/300;if(m.y<0)m.y=1;const x=(m.x+Math.sin(t*.2+m.p)*.02)*W,y=m.y*H;g.fillStyle=`rgba(${rgb},${a*(.4+.6*Math.sin(t+m.p)**2)})`;g.beginPath();g.arc(x,y,m.r*d,0,7);g.fill()}}
+function medBowl(R,g,W,H,d,t,prog){const cx=W/2,cy=H*.48,rr=Math.min(W,H)*.42,m=R.moon;
+ g.fillStyle='#04060a';g.fillRect(0,0,W,H);
+ const rim=g.createRadialGradient(cx,cy,rr*.9,cx,cy,rr*1.12);rim.addColorStop(0,'#1a1410');rim.addColorStop(.45,'#5b4632');rim.addColorStop(.7,'#2b2018');rim.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rim;g.beginPath();g.arc(cx,cy,rr*1.12,0,7);g.fill();
+ g.save();g.beginPath();g.arc(cx,cy,rr*.93,0,7);g.clip();
+ const wt=g.createRadialGradient(cx-rr*.2,cy-rr*.25,0,cx,cy,rr);wt.addColorStop(0,'#0f1d2c');wt.addColorStop(1,'#03070c');g.fillStyle=wt;g.fillRect(cx-rr,cy-rr,rr*2,rr*2);
+ if(!R.done&&t>R.nextDrip){R.rip.push({x:cx+(Math.random()-.5)*rr,y:cy+(Math.random()-.5)*rr,t,s:1});R.nextDrip=t+7+Math.random()*9;medSnd.drip(Math.random())}
+ const mx=cx+rr*.22,my=cy-rr*.28,mr=rr*.13;let ox=0,oy=0;
+ for(const p of R.rip){const age=t-p.t,rad=age*rr*.32,dist=Math.hypot(mx-p.x,my-p.y),k=Math.exp(-age*.6)*Math.exp(-Math.abs(dist-rad)/(rr*.06));ox+=Math.sin(dist*.08-age*9)*k*7*d*p.s;oy+=Math.cos(dist*.08-age*9)*k*4*d*p.s}
+ const glow=g.createRadialGradient(mx+ox,my+oy,0,mx+ox,my+oy,mr*4);glow.addColorStop(0,'rgba(220,230,255,.18)');glow.addColorStop(1,'rgba(220,230,255,0)');g.fillStyle=glow;g.fillRect(cx-rr,cy-rr,rr*2,rr*2);
+ const wob=Math.sin(t*.7)*.03+Math.hypot(ox,oy)/(mr*3);g.save();g.translate(mx+ox,my+oy);g.scale(1+wob,1-wob*.6);drawPhase(g,mr,m?m.f:.5);g.restore();
+ for(const p of R.rip){const age=t-p.t;for(let k=0;k<3;k++){const rad=age*rr*.32-k*9*d;if(rad<=0)continue;const a=Math.max(0,.35*p.s*Math.exp(-age*.55)*(1-k*.3));g.strokeStyle=`rgba(190,215,255,${a})`;g.lineWidth=(1.6-k*.4)*d;g.beginPath();g.arc(p.x,p.y,rad,0,7);g.stroke()}}
+ R.rip=R.rip.filter(p=>t-p.t<7);
+ const sh=g.createRadialGradient(cx,cy,rr*.6,cx,cy,rr*.95);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=sh;g.fillRect(cx-rr,cy-rr,rr*2,rr*2);
+ g.restore();motes(R,g,W,H,d,t,'200,215,255',.12)}
+function drawPhase(g,r,f){g.fillStyle='rgba(30,40,60,.55)';g.beginPath();g.arc(0,0,r,0,7);g.fill();
+ const lit='rgba(240,236,222,.92)',wax=f<.5,c=Math.cos(2*Math.PI*f),gib=Math.abs(f-.5)<.25;
+ g.fillStyle=lit;g.beginPath();g.arc(0,0,r,-Math.PI/2,Math.PI/2,!wax);g.closePath();g.fill();
+ g.fillStyle=gib?lit:'rgba(30,40,60,1)';g.beginPath();g.ellipse(0,0,Math.abs(c)*r,r,0,0,7);g.fill();if(!gib){g.fillStyle='rgba(30,40,60,.55)';g.beginPath();g.ellipse(0,0,Math.abs(c)*r,r,0,0,7);g.fill()}}
+function medBreath(R,g,W,H,d,t,prog){const P=MBR[R.breath][1],cyc=P.reduce((a,b)=>a+b,0),u=t%cyc;let ph=0,acc=0;while(ph<4&&u>=acc+P[ph]){acc+=P[ph];ph++}ph=Math.min(ph,3);
+ const into=(u-acc)/(P[ph]||1),ease=x=>.5-.5*Math.cos(Math.PI*x);let lv=ph===0?ease(into):ph===1?1:ph===2?1-ease(into):0;if(R.done)lv=Math.max(0,1-(t-R.end)/2)*.3;
+ if(ph!==R.lastPh){R.lastPh=ph;if(!R.done&&P[ph]>0&&navigator.vibrate)navigator.vibrate(18)}
+ if(!R.done)medSnd.breathTone(lv);
+ const cx=W/2,cy=H*.46,base=Math.min(W,H)*.16,r=base*(1+lv*1.1);
+ g.fillStyle='#07060a';g.fillRect(0,0,W,H);
+ const bg=g.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*.7);bg.addColorStop(0,`rgba(240,192,74,${.06+lv*.12})`);bg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ g.strokeStyle='rgba(240,192,74,.18)';g.lineWidth=1.2*d;g.beginPath();g.arc(cx,cy,base*2.1,0,7);g.stroke();g.beginPath();g.arc(cx,cy,base,0,7);g.stroke();
+ const o=g.createRadialGradient(cx,cy,0,cx,cy,r);o.addColorStop(0,'rgba(255,240,200,.95)');o.addColorStop(.45,'rgba(240,192,74,.75)');o.addColorStop(1,'rgba(180,110,30,0)');g.fillStyle=o;g.beginPath();g.arc(cx,cy,r,0,7);g.fill();
+ if(!R.done){const lab=['Breathe in','Hold','Breathe out','Hold'][ph],left=Math.ceil(P[ph]-(u-acc));g.fillStyle='rgba(246,236,228,.85)';g.textAlign='center';g.font=`${26*d}px Marcellus, serif`;g.fillText(lab,cx,cy+base*2.1+50*d);g.font=`${16*d}px Karla, sans-serif`;g.fillStyle='rgba(246,236,228,.5)';g.fillText(String(left),cx,cy+base*2.1+76*d)}
+ motes(R,g,W,H,d,t,'240,200,120',.15+lv*.2)}
+
+/* touch: lean the flame, ripple the water */
+(()=>{const cv=$('medCv');let last=0;
+ const at=e=>{const r=cv.getBoundingClientRect(),R=MED.run;return [(e.clientX-r.left)*R.d,(e.clientY-r.top)*R.d]};
+ const hit=(e,drag)=>{const R=MED.run;if(!R||R.done)return;const [x,y]=at(e);
+  if(R.scene==='candle'){const W=cv.width;R.gust=Math.min(1,R.gust+(drag?.08:.6));R.gx=x<W/2?1:-1}
+  else if(R.scene==='bowl'){const now=performance.now();if(drag&&now-last<90)return;last=now;R.rip.push({x,y,t:(now-R.t0)/1000,s:drag?.45:1});if(!drag)medSnd.drip(Math.random())}};
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture?.(e.pointerId);hit(e,false)});
+ cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')hit(e,true)})})();
+
+function medFinish(natural){const R=MED.run;if(!R||R.done)return;R.done=true;R.end=(performance.now()-R.t0)/1000;
+ const secs=Math.round(R.dur&&natural?R.dur:R.end);medSnd.humOff();if(MED.cfg.bell)medSnd.bell(natural?196:174.6);medSnd.stop(natural?6:3);
+ try{R.lock?.release()}catch{}
+ const mins=Math.max(1,Math.round(secs/60)),sc=MSC[R.scene],logged=MED.cfg.log&&secs>=60;
+ R.secs=secs;let entry=null;
+ if(logged){const snd=Object.entries(MED.cfg.mix).filter(([,v])=>v>0).map(([k])=>MSN[k].split(' ')[1].toLowerCase());
+  const now=Date.now();entry={id:uid(),type:'note',date:today(),time:hm(R.start),title:`Meditation · ${mins} min`,
+   text:`${sc[0]} ${sc[1]}${R.scene==='breath'?' ('+MBR[R.breath][0]+' breathing)':''} · ${R.moon?PH[R.moon.i].toLowerCase():''}\n${snd.length?'Sounds: '+snd.join(', '):'In silence'}${!natural&&R.dur?`\nEnded early, at ${mins} of ${R.mins} minutes.`:''}`,
+   photos:[],tags:'meditation',cards:[],created:now,updated:now};put(entry)}
+ R.entry=entry;
+ setTimeout(()=>{if(MED.run!==R)return;$('medHud').hidden=true;$('medSum').hidden=false;
+  $('medSumT').textContent=`${sc[0]} ${secs<60?secs+' seconds':mins+' '+(mins===1?'minute':'minutes')}`;
+  $('medSumS').textContent=logged?'Logged in your Journal.':secs<60?'Under a minute, so it wasn’t logged.':'Not logged.';
+  $('medRefl').hidden=!entry},R.scene==='candle'?2600:1200)}
+function medClose(){const R=MED.run;if(R){cancelAnimationFrame(R.raf);removeEventListener('resize',R.fit);try{R.lock?.release()}catch{}}
+ MED.run=null;medSnd.stop(1);medSnd.humOff();$('medRun').hidden=true;document.body.classList.remove('medon')}
+$('medEnd').onclick=()=>{const R=MED.run;if(!R)return;if(!R.done)medFinish(false);else medClose()};
+$('medDone').onclick=()=>medClose();
+$('medRefl').onclick=()=>{const e=MED.run?.entry;medClose();if(e)openNote(R.find(x=>x.id===e.id)||e)};
+document.addEventListener('visibilitychange',async()=>{const R=MED.run;if(R&&!R.done&&document.visibilityState==='visible'){try{R.lock=await navigator.wakeLock?.request('screen')}catch{}}});
+
 function route(){const h=location.hash.slice(1)||'home';let v=h,arg='';
  for(const o of IDX){const c=o.c;if(h.startsWith(c.one+'/')){v=c.one;arg=decodeURIComponent(h.slice(c.one.length+1))}}
  const idxV=[...IDX.flatMap(o=>[o.c.key,o.c.one,o.c.one+'-edit']),'cast','calendar'];
- if(!['home','new','runes','journal','patterns','write',...idxV].includes(v))v='home';
- $('vHome').hidden=v!=='home';if(v==='home')drawHome();
+ if(!['home','new','runes','journal','patterns','write','meditate',...idxV].includes(v))v='home';
+ $('vHome').hidden=v!=='home';if(v==='home')drawHome();$('vMed').hidden=v!=='meditate';if(v==='meditate'){drawMed();scrollTo(0,0)}else if(medSnd.on&&!MED.run)medSnd.stop(.5);
  $('vNew').hidden=v!=='new';$('vRunes').hidden=v!=='runes';if(v==='runes')fillRunes();$('vJournal').hidden=v!=='journal';$('vPatterns').hidden=v!=='patterns';$('vNote').hidden=v!=='write';
  let nav={write:'journal'}[v]||v;
  for(const o of IDX){const c=o.c,P=c.P;$('v_'+P).hidden=v!==c.key;$('v_'+P+'1').hidden=v!==c.one;$('v_'+P+'E').hidden=v!==c.one+'-edit';
