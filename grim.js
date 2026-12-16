@@ -183,6 +183,14 @@ async function disconnect(wipe){await setCfg(null);synced=false;localStorage.rem
 const SV={db:dbSvc,assets:assetsSvc,downloads:dlSvc,user:userSvc};
 window.claude={use:async k=>{if(!SV[k])throw new Error('unavailable: '+k);return SV[k]}};
 window.GRIM={status:()=>({...ST,connected:!!cfg(),repo:cfg()?.repo||''}),onStatus:f=>{stL.add(f);return ()=>stL.delete(f)},sync,connect,disconnect,photoBlob,cfg:()=>{const c=cfg();return c&&{repo:c.repo,branch:c.branch}}};
+/* "Send to widget": today's pull goes to a tiny public repo as ONE file, replaced each time (no history) */
+window.GRIM.sendWidget=async data=>{const c=cfg();if(!c)throw new Error('Set up sync first (Sync & settings).');
+ const P=`/repos/${c.repo.split('/')[0]}/grimoire-widget`,readme='# grimoire-widget\n\nToday’s pull for my Grimoire widget. Replaced each time it’s sent; no history is kept.\n';
+ try{const tree=await gh(P+'/git/trees',{method:'POST',body:{tree:[{path:'today.json',mode:'100644',type:'blob',content:JSON.stringify(data)},{path:'README.md',mode:'100644',type:'blob',content:readme}]}});
+  const cm=await gh(P+'/git/commits',{method:'POST',body:{message:'Today’s pull',tree:tree.sha,parents:[]}});
+  await gh(P+'/git/refs/heads/main',{method:'PATCH',body:{sha:cm.sha,force:true}})}
+ catch(e){if(e.status===404||e.status===403)throw new Error('GitHub said no. Check that the grimoire-widget repo exists and your token includes it.');if(e.status===409)throw new Error('The grimoire-widget repo is empty. Add a README on GitHub first.');throw e}
+ return true};
 addEventListener('online',()=>{stSet({state:cfg()?'idle':'local'});soon(500)});
 addEventListener('offline',()=>cfg()&&stSet({state:'offline'}));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')soon(800)});

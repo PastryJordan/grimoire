@@ -634,6 +634,8 @@ a.hero:hover,a.hero:focus-visible{border-color:var(--acc);transform:translateY(-
 .rcbtn:hover{filter:brightness(1.12)}
 #pPast{align-self:center;max-width:100%}
 .prange{margin:0 0 16px}
+.hwid{display:flex;align-items:center;gap:12px;margin:-8px 0 24px;padding:10px 14px;border-radius:14px;border:1px dashed var(--line)}
+.hwidt{flex:1;font-size:14px;color:var(--soft);min-width:0}
 .hread{display:flex;flex-direction:column;gap:8px;margin:-8px 0 24px}
 .hread>small{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .hread a{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none}
@@ -739,6 +741,7 @@ body.medon{overflow:hidden}
     <span class="hcal">Moon calendar <span aria-hidden="true">→</span></span>
   </a>
   <div class="hread" id="hRead" role="navigation" aria-label="Currently reading" hidden></div>
+  <div class="hwid" id="hWid" hidden><span class="hwidt" id="hWidT"></span><button type="button" class="ghost sm" id="hWidGo">📲 Send to widget</button></div>
   <button type="button" class="recapcta" id="hRecap" hidden></button>
   <div class="bknag" id="hBk" hidden><span aria-hidden="true">🗝️</span><div><b id="hBkT"></b><small id="hBkS"></small></div><button type="button" class="pri sm" id="hBkGo">Back up now</button><button type="button" class="ghost sm" id="hBkL">Later</button></div>
   <section class="pad" aria-labelledby="padH">
@@ -3256,7 +3259,22 @@ addEventListener('pagehide',()=>{if(PAD.dirty)PAD.save()});
 $('padClr').onclick=()=>{const old=$('pad').value;$('pad').value='';PAD.dirty=true;PAD.save();PAD.show();toast('Scratch pad cleared.',()=>{$('pad').value=old;PAD.dirty=true;PAD.save();PAD.show()})};
 function drawHRead(){const el=$('hRead');if(!el)return;const L=SRC.items.filter(x=>x.status==='reading'&&!/podcast|teacher/.test(x.media||'')).sort((a,b)=>(b.updated||b.created||0)-(a.updated||a.created||0));
  el.hidden=!L.length;el.innerHTML=L.length?`<small>Currently ${L.every(x=>x.media==='audiobook')?'listening to':'reading'}</small>`+L.map(x=>`<a href="#source/${encodeURIComponent(x.id)}"><span class="srccov">${srcCov(x)}</span><span><b>${esc(x.title||'Untitled')}</b>${x.creator?`<i>${esc(x.creator)}</i>`:''}</span><span class="go" aria-hidden="true">→</span></a>`).join(''):''}
-function drawHome(){PAD.show();drawHRead();drawHRecap();drawHBk();const d=new Date(),h=d.getHours(),m=moon(today(),hm(d));
+const WIDK='grimoire-widget-sent';
+function widPull(){const d=today(),day=R.filter(r=>r.date===d),late=(a,b)=>(b.time||'').localeCompare(a.time||'')||(b.created||0)-(a.created||0);
+ const rds=day.filter(r=>!isNote(r)&&!isRune(r)&&!isCast(r)&&(r.cards||[]).length).sort(late),rd=rds.find(r=>/daily/i.test(r.tags||''))||rds[0];
+ const ru=day.filter(r=>isRune(r)&&(r.runes||[]).length).sort(late)[0],rn=ru?.runes?.[0]?.rune;
+ if(!rd&&!rn)return null;
+ const cards=(rd?.cards||[]).slice(0,3).map(c=>{const k=DECK[c.card]||{};return {name:c.card,rev:!!c.rev,img:k.img||'',kw:String((c.rev?k.r:k.u)||'').split(',').slice(0,2).map(x=>x.trim()).filter(Boolean).join(', ')}});
+ const rune=rn&&RUNE[rn]?{name:rn,kw:String(RUNE[rn].k||'').split(',')[0].trim(),lines:RUNE[rn].lines}:null;
+ return {v:1,date:d,sent:Date.now(),cards,rune}}
+function drawHWid(){const el=$('hWid');if(!el)return;const p=window.GRIM?.status().connected&&widPull();el.hidden=!p;if(!p)return;
+ const sent=ls.get(WIDK,null),sig=JSON.stringify([p.cards.map(c=>c.name+c.rev),p.rune?.name]),done=sent&&sent.date===p.date&&sent.sig===sig;
+ $('hWidT').textContent=(p.cards.length?p.cards.length+(p.cards.length===1?' card':' cards'):'No cards')+' · '+(p.rune?p.rune.name:'no rune')+(done?' · sent ✓':'');
+ $('hWidGo').textContent=done?'Send again':'📲 Send to widget';el.dataset.sig=sig}
+$('hWidGo').addEventListener('click',async()=>{const b=$('hWidGo'),p=widPull();if(!p)return;b.disabled=true;b.textContent='Sending…';
+ try{await GRIM.sendWidget(p);ls.set(WIDK,{date:p.date,sig:$('hWid').dataset.sig});toast('Sent. Your widget picks it up within a few minutes.')}
+ catch(e){toast(e.message||'Couldn’t send. Are you online?')}finally{b.disabled=false;drawHWid()}});
+function drawHome(){PAD.show();drawHRead();drawHWid();drawHRecap();drawHBk();const d=new Date(),h=d.getHours(),m=moon(today(),hm(d));
  $('hHi').textContent=(h<5?'Late night':h<12?'Good morning':h<17?'Good afternoon':'Good evening')+' · '+d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
  if(m){$('hMoon').innerHTML=moonSvg(m.f);$('hPhase').textContent=PH[m.i];$('hSub').textContent=`${m.lit}% lit · day ${Math.floor(m.age)+1} of the lunar cycle`}
  {const {ph,sb}=upcoming(2),f=x=>new Date(x.t).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});$('hNext').textContent=[...ph.map(x=>[x.d,`${QN[x.q]} ${f(x)}`]),...sb.map(x=>[x.d,`${x.n} ${new Date(x.d+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}`])].sort((a,b)=>a[0].localeCompare(b[0])).map(x=>x[1]).join(' · ')}
