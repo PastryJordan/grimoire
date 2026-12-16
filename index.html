@@ -3272,7 +3272,7 @@ function drawHWid(){const el=$('hWid');if(!el)return;const p=window.GRIM?.status
  $('hWidT').textContent=(p.cards.length?p.cards.length+(p.cards.length===1?' card':' cards'):'No cards')+' · '+(p.rune?p.rune.name:'no rune')+(done?' · sent ✓':'');
  $('hWidGo').textContent=done?'Send again':'📲 Send to widget';el.dataset.sig=sig}
 $('hWidGo').addEventListener('click',async()=>{const b=$('hWidGo'),p=widPull();if(!p)return;b.disabled=true;b.textContent='Sending…';
- try{await GRIM.sendWidget(p);ls.set(WIDK,{date:p.date,sig:$('hWid').dataset.sig});toast('Sent. Your widget picks it up within a few minutes.')}
+ try{await GRIM.sendWidget(p);ls.set(WIDK,{date:p.date,sig:$('hWid').dataset.sig});toast('Sent. Your widget picks it up in about 15–30 minutes (iOS decides). Tap ⟳ on the big widget to grab it now.')}
  catch(e){toast(e.message||'Couldn’t send. Are you online?')}finally{b.disabled=false;drawHWid()}});
 function drawHome(){PAD.show();drawHRead();drawHWid();drawHRecap();drawHBk();const d=new Date(),h=d.getHours(),m=moon(today(),hm(d));
  $('hHi').textContent=(h<5?'Late night':h<12?'Good morning':h<17?'Good afternoon':'Good evening')+' · '+d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
