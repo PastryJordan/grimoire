@@ -3,9 +3,9 @@ const VERSION='__VERSION__';
 const CACHE='grimoire-'+VERSION;
 const SHELL=__SHELL__;
 
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('grimoire-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
+self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting();if(e.data==='ver'&&e.ports[0])e.ports[0].postMessage(VERSION)});
 
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('grimoire',1);
  r.onupgradeneeded=()=>{const d=r.result;for(const s of ['docs','photos','kv'])if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id'})};

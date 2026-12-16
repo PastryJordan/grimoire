@@ -197,6 +197,9 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)stSet({update:true})})});
   setInterval(()=>reg.update().catch(()=>{}),30*60000)}).catch(()=>{});
  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;if(!had){reloaded=true;document.querySelectorAll('img[src*="_blob/"]').forEach(i=>{const s=i.src;i.src='';i.src=s})}else if(ST.applyUpdate){reloaded=true;location.reload()}});
+ window.GRIM.version=()=>new Promise(res=>{const c=navigator.serviceWorker.controller;if(!c)return res('');const ch=new MessageChannel();ch.port1.onmessage=e=>res(e.data);c.postMessage('ver',[ch.port2]);setTimeout(()=>res(''),1500)});
+ window.GRIM.checkUpdate=async()=>{const r=await navigator.serviceWorker.getRegistration();if(!r)return 'none';await r.update();const w=r.installing||r.waiting;if(!w)return 'current';
+  await new Promise(res=>{if(w.state==='activated')return res();w.addEventListener('statechange',()=>{if(w.state==='activated'||w.state==='redundant')res()});if(w.state==='installed')w.postMessage('skip')});ST.applyUpdate=true;location.reload();return 'updated'};
  window.GRIM.update=()=>navigator.serviceWorker.getRegistration().then(r=>{ST.applyUpdate=true;if(r?.waiting)r.waiting.postMessage('skip');else location.reload()});
 }
 })();

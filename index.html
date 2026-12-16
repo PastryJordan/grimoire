@@ -3488,8 +3488,14 @@ function syncDlg(){const st=window.GRIM?.status()||{},se=SETS(),bd=se.bdate||'';
   <hr style="border:0;border-top:1px solid var(--line);margin:6px 0">
   <h3 style="margin:0">Your book</h3>
   <div class="row"><button class="ghost" id="syBk">🗝️ Back up or restore</button><button class="ghost" id="syPr">📖 Print the whole Grimoire</button></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:6px 0">
+  <div class="row" style="align-items:center"><button class="ghost sm" id="syUp">⟳ Check for app updates</button><small class="muted" id="syVer"></small></div>
   <div class="row"><button class="ghost" data-close>Close</button></div>`);
  drawSync();
+ const uv=$('syVer');if(window.GRIM?.version)GRIM.version().then(v=>{if(uv)uv.textContent=v?'App version '+v:''});
+ $('syUp').onclick=async()=>{const b=$('syUp');if(!GRIM.checkUpdate){location.reload();return}b.disabled=true;b.textContent='Checking…';
+  try{const r=await GRIM.checkUpdate();if(r==='current'){b.textContent='✓ You’re up to date';setTimeout(()=>{b.disabled=false;b.textContent='⟳ Check for app updates'},2500)}else if(r==='updated')b.textContent='Updating…';else{b.disabled=false;b.textContent='⟳ Check for app updates'}}
+  catch{b.disabled=false;b.textContent='Couldn’t check. Are you online?'}};
  $('syBk').onclick=()=>bkDlg();$('syPr').onclick=()=>grimDlg();
  const go=$('syGo');if(go)go.onclick=async()=>{const repo=$('syRepo').value,token=$('syTok').value;if(!repo.trim()||!token.trim()){$('syI').textContent='Add both the repository and the token.';return}
   go.disabled=true;$('syI').textContent='Checking with GitHub…';
