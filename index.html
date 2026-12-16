@@ -634,6 +634,19 @@ a.hero:hover,a.hero:focus-visible{border-color:var(--acc);transform:translateY(-
 .rcbtn:hover{filter:brightness(1.12)}
 #pPast{align-self:center;max-width:100%}
 .prange{margin:0 0 16px}
+.hread{display:flex;flex-direction:column;gap:8px;margin:-8px 0 24px}
+.hread>small{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hread a{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none}
+.hread a:hover{border-color:var(--acc)}
+.hread .srccov{width:34px;height:48px;font-size:18px;flex:none}
+.hread b{display:block;font-weight:600;line-height:1.25}.hread i{display:block;font-size:13px;color:var(--muted);font-style:normal}
+.hread .go{margin-left:auto;color:var(--acc)}
+.srcstudy{margin-top:30px;border-top:1px solid var(--line);padding-top:6px}
+.srcstudy>summary{cursor:pointer;font:22px Marcellus,serif;padding:8px 0;list-style:none}
+.srcstudy>summary::-webkit-details-marker{display:none}
+.srcstudy>summary::before{content:'▸ ';color:var(--acc)}.srcstudy[open]>summary::before{content:'▾ '}
+.srcstudy .bookbody{margin-top:8px}
+.srcstE>summary{cursor:pointer;font-weight:600;padding:6px 0}
 .recapcta{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:-8px 0 24px;padding:14px 18px;border-radius:16px;border:1px solid #ffffff22;background:linear-gradient(120deg,#7a4a12,#b0466a 55%,#3a1d5c);color:#fff;font:inherit;cursor:pointer}
 .recapcta>span:first-child{font-size:30px}.recapcta b{display:block;font:20px/1.2 Marcellus,serif;font-weight:400}.recapcta small{opacity:.8}
 .wrapov{position:fixed;inset:0;z-index:8;background:#0b0507;display:grid;place-items:center}
@@ -698,6 +711,7 @@ a.hero:hover,a.hero:focus-visible{border-color:var(--acc);transform:translateY(-
     <div class="hgrow"><p id="hHi" class="hi"></p><h2 id="hPhase"></h2><p id="hSub" class="hsub"></p><p class="hnext" id="hNext"></p></div>
     <span class="hcal">Moon calendar <span aria-hidden="true">→</span></span>
   </a>
+  <div class="hread" id="hRead" role="navigation" aria-label="Currently reading" hidden></div>
   <button type="button" class="recapcta" id="hRecap" hidden></button>
   <div class="bknag" id="hBk" hidden><span aria-hidden="true">🗝️</span><div><b id="hBkT"></b><small id="hBkS"></small></div><button type="button" class="pri sm" id="hBkGo">Back up now</button><button type="button" class="ghost sm" id="hBkL">Later</button></div>
   <section class="pad" aria-labelledby="padH">
@@ -873,6 +887,7 @@ a.hero:hover,a.hero:focus-visible{border-color:var(--acc);transform:translateY(-
       <div><span class="lab">My rating</span><div class="stars" id="srcER" role="group" aria-label="Rating"><button type="button" data-r="1" aria-label="1 star">★</button><button type="button" data-r="2" aria-label="2 stars">★</button><button type="button" data-r="3" aria-label="3 stars">★</button><button type="button" data-r="4" aria-label="4 stars">★</button><button type="button" data-r="5" aria-label="5 stars">★</button><span class="note" id="srcRL"></span></div></div>
       <label class="chk"><input type="checkbox" id="srcFav"> ♥ One of my go-to resources</label>
       <label>What I liked or found helpful<textarea id="srcN" rows="7" placeholder="What stuck with you? What changed how you practice? Anything you disagreed with?"></textarea></label>
+      <details class="srcstE" id="srcSD"><summary>Study notes <span class="muted">(optional)</span></summary><textarea id="srcS" rows="10" placeholder="Chapter notes, ideas to try, questions, page numbers…" aria-label="Study notes"></textarea></details>
       <label>A quote or takeaway to remember <span class="muted">(optional)</span><textarea id="srcQ" rows="2"></textarea></label>
       <label>Topics <span class="muted">(comma separated)</span><input id="srcTg" placeholder="herbalism, moon work, beginner friendly"></label>
     </fieldset>
@@ -2455,7 +2470,7 @@ SRC.put=async h=>{const i=SRC.items.findIndex(x=>x.id===h.id);if(i>=0)SRC.items[
  if(mode==='db'){try{await db.doc(path+'/'+h.id).set(JSON.parse(JSON.stringify(h)))}catch{status('Couldn’t save to your account — kept in this browser.');mode='local'}}
  if(mode==='local')ls.set(SRC.c.lsK,SRC.items)};
 SRC.del=async id=>{SRC.items=SRC.items.filter(x=>x.id!==id);if(mode==='db'){try{await db.doc(path+'/'+id).delete()}catch{}}else ls.set(SRC.c.lsK,SRC.items)};
-SRC.redraw=()=>{const h=location.hash;if(h==='#practice')SRC.draw();else if(h.startsWith('#source/'))SRC.drawOne(decodeURIComponent(h.slice(8)))};
+SRC.redraw=()=>{const h=location.hash;if(!h||h==='#home')drawHRead();if(h==='#practice')SRC.draw();else if(h.startsWith('#source/'))SRC.drawOne(decodeURIComponent(h.slice(8)))};
 const srcURL=u=>{u=String(u||'').trim();if(!u)return '';if(!/^[a-z]+:/i.test(u))u='https://'+u;return /^https?:\/\/[^\s<>"]+$/i.test(u)?u:''};
 const srcStars=(n,cls='srcst')=>n?`<span class="${cls}" role="img" aria-label="Rated ${n} of 5">${'★'.repeat(n)}<span class="off">${'★'.repeat(5-n)}</span></span>`:'';
 const srcCov=(x,big)=>x.cover?`<img src="${esc(photoURL(x.cover))}" alt=""${big?' data-big="1"':''}>`:`<span aria-hidden="true">${(MD[x.media]||MD.other)[1]}</span>`;
@@ -2467,7 +2482,7 @@ const srcCited=id=>PR.items.filter(p=>p.kind==='page'&&(p.body||'').includes(`da
 SRC.draw=()=>{const all=SRC.items,f=SRC.f,q=($('prQ')?.value||'').trim().toLowerCase(),terms=q.split(/\s+/).filter(Boolean);
  const counts={};for(const x of all)counts[x.media||'other']=(counts[x.media||'other']||0)+1;
  if(f.md&&!counts[f.md])f.md='';
- const hay=x=>[x.title,x.creator,x.where,x.notes,x.quote,x.tags,(MD[x.media]||MD.other)[0]].join(' ').toLowerCase();
+ const hay=x=>[x.title,x.creator,x.where,x.notes,x.study,x.quote,x.tags,(MD[x.media]||MD.other)[0]].join(' ').toLowerCase();
  let list=all.filter(x=>(!f.md||(x.media||'other')===f.md)&&(!f.st||(f.st==='fav'?x.fav:(x.status||'done')===f.st))&&terms.every(w=>hay(x).includes(w)));
  const so={new:(a,b)=>(b.created||0)-(a.created||0),rating:(a,b)=>(b.rating||0)-(a.rating||0)||(a.title||'').localeCompare(b.title||''),title:(a,b)=>(a.title||'').localeCompare(b.title||''),creator:(a,b)=>(a.creator||'~').localeCompare(b.creator||'~')||(a.title||'').localeCompare(b.title||'')}[f.sort]||((a,b)=>0);
  list.sort(so);
@@ -2503,6 +2518,7 @@ SRC.drawOne=id=>{const x=SRC.items.find(s=>s.id===id),back=`<a class="btn ghost"
    ${url?`<p style="margin:12px 0 0"><a class="btn ghost sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open link ↗</a></p>`:''}
    ${tags.length?`<div class="tags" style="margin-top:12px">${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div></div>
    ${x.notes?`<h3 class="srch3">What I liked</h3><div class="bookbody">${paras(x.notes)}</div>`:'<p class="note" style="margin-top:22px">No notes yet. Tap Edit to write what you liked or found helpful.</p>'}
+   ${String(x.study||'').trim()?`<details class="srcstudy"><summary>Study notes</summary><div class="bookbody">${paras(x.study)}</div></details>`:''}
    ${x.quote?`<h3 class="srch3">To remember</h3><div class="bookbody"><blockquote>${paras(x.quote)}</blockquote></div>`:''}
    ${cited.length?`<h3 class="srch3">Cited in my pages</h3><ul class="srccit">${cited.map(p=>`<li><a href="#page/${encodeURIComponent(p.id)}">${esc(p.title||'Untitled page')}</a></li>`).join('')}</ul>`:''}
   </article></div>`};
@@ -2512,7 +2528,7 @@ $('srcProf').addEventListener('click',e=>{if(e.target.closest('[data-sedit]')){c
 /* editing */
 SRC.openEd=(h={})=>{SRC.ed=h.id?JSON.parse(JSON.stringify(h)):{type:'source',media:'book',status:'done',rating:0,...h};SRC.nw=[];ls.set(SRDK,SRC.ed);
  if(location.hash==='#source-edit')SRC.fill();else location.hash='source-edit';scrollTo(0,0)};
-const srcF={srcT:'title',srcC:'creator',srcY:'year',srcW:'where',srcL:'link',srcD:'fin',srcN:'notes',srcQ:'quote',srcTg:'tags'};
+const srcF={srcT:'title',srcC:'creator',srcY:'year',srcW:'where',srcL:'link',srcD:'fin',srcN:'notes',srcS:'study',srcQ:'quote',srcTg:'tags'};
 const srcSave=()=>ls.set(SRDK,SRC.ed);
 const srcUI=()=>{const e=SRC.ed,m=MD[e.media]||MD.other;
  $('srcEMed').querySelectorAll('[data-md]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.md===(e.media||'other'))));
@@ -2524,7 +2540,7 @@ const srcUI=()=>{const e=SRC.ed,m=MD[e.media]||MD.other;
  $('srcEPic').innerHTML=e.cover?`<img src="${esc(photoURL(e.cover))}" alt="Cover">`:'<span class="note">No cover yet</span>';$('srcPicX').hidden=!e.cover};
 SRC.fill=()=>{if(!SRC.ed){SRC.ed=ls.get(SRDK,null);if(!SRC.ed){location.hash='practice';return}}const e=SRC.ed;
  $('srcEHead').textContent=e.id?'Edit source':'Add a source';$('srcEBack').href=e.id?'#source/'+encodeURIComponent(e.id):'#practice';$('srcEBack').textContent='← '+(e.id?(e.title||'Source'):'My Practice');
- for(const [k,f] of Object.entries(srcF))$(k).value=e[f]||'';$('srcFav').checked=!!e.fav;$('srcDel').hidden=!e.id;
+ for(const [k,f] of Object.entries(srcF))$(k).value=e[f]||'';$('srcFav').checked=!!e.fav;$('srcDel').hidden=!e.id;$('srcSD').open=!!String(e.study||'').trim();
  $('srcPhL').hidden=!assets;srcUI()};
 for(const [k,f] of Object.entries(srcF))$(k).addEventListener('input',()=>{if(SRC.ed){SRC.ed[f]=$(k).value;srcSave()}});
 $('srcFav').addEventListener('change',()=>{if(SRC.ed){SRC.ed.fav=$('srcFav').checked;srcSave()}});
@@ -3032,7 +3048,7 @@ async function bkCodex(B,o,h,full){B.on();const c=o.c,sub=gp(h,c.sub);B.need(ful
 function bkSource(B,x){B.on();B.need(50);B.text(x.title||'Untitled',{size:11,style:'bold',lh:1.25});
  B.text([x.creator&&(x.media==='teacher'?'':'by ')+x.creator,x.year,x.rating?`${x.rating} of 5`:'',sstL(x.status||'done',x.media)+(x.status==='done'&&x.fin?' '+fmtDate(x.fin):''),x.fav?'go-to resource':''].filter(Boolean).join('  ·  '),{size:7.5,font:'helvetica',col:BK_SOFT});
  if(x.where)B.text('Where I found it: '+x.where,{size:8,font:'helvetica',style:'italic',col:BK_SOFT});const u=srcURL(x.link);if(u)B.text(u,{size:7.5,font:'helvetica',col:BK_TEAL});
- if(x.notes){B.y+=2;B.paras(x.notes,{size:9.5})}if(x.quote){const y0=B.y;B.text(String(x.quote).trim().replace(/\s*\n\s*/g,' '),{size:9.5,style:'italic',col:BK_SOFT,ind:12});B.doc.setFillColor(...BK_WINE);B.doc.rect(B.M+2,y0+2,2,Math.max(8,B.y-y0-2),'F');B.y+=3}}
+ if(x.notes){B.y+=2;B.paras(x.notes,{size:9.5})}if(String(x.study||'').trim()){B.y+=2;B.text('Study notes',{size:8,font:'helvetica',style:'bold',col:BK_SOFT});B.paras(x.study,{size:9})}if(x.quote){const y0=B.y;B.text(String(x.quote).trim().replace(/\s*\n\s*/g,' '),{size:9.5,style:'italic',col:BK_SOFT,ind:12});B.doc.setFillColor(...BK_WINE);B.doc.rect(B.M+2,y0+2,2,Math.max(8,B.y-y0-2),'F');B.y+=3}}
 /* cover, contents, page numbers */
 function bkCover(B,title,sub,lines){const d=B.doc;B.first=false;B.cover=true;d.setFillColor(42,10,23);d.rect(0,0,B.W,B.H,'F');d.setFillColor(54,209,193);d.rect(B.M,236,40,2.5,'F');
  d.setTextColor(246,236,228);d.setFont('times','normal');d.setFontSize(36);d.text(T(title),B.M,200);d.setFont('times','italic');d.setFontSize(14);d.setTextColor(215,191,198);d.text(T(sub),B.M,224);
@@ -3201,7 +3217,9 @@ $('pad').addEventListener('input',()=>{PAD.dirty=true;$('padSt').textContent='';
 $('pad').addEventListener('blur',()=>{if(PAD.dirty)PAD.save()});
 addEventListener('pagehide',()=>{if(PAD.dirty)PAD.save()});
 $('padClr').onclick=()=>{const old=$('pad').value;$('pad').value='';PAD.dirty=true;PAD.save();PAD.show();toast('Scratch pad cleared.',()=>{$('pad').value=old;PAD.dirty=true;PAD.save();PAD.show()})};
-function drawHome(){PAD.show();drawHRecap();drawHBk();const d=new Date(),h=d.getHours(),m=moon(today(),hm(d));
+function drawHRead(){const el=$('hRead');if(!el)return;const L=SRC.items.filter(x=>x.status==='reading'&&!/podcast|teacher/.test(x.media||'')).sort((a,b)=>(b.updated||b.created||0)-(a.updated||a.created||0));
+ el.hidden=!L.length;el.innerHTML=L.length?`<small>Currently ${L.every(x=>x.media==='audiobook')?'listening to':'reading'}</small>`+L.map(x=>`<a href="#source/${encodeURIComponent(x.id)}"><span class="srccov">${srcCov(x)}</span><span><b>${esc(x.title||'Untitled')}</b>${x.creator?`<i>${esc(x.creator)}</i>`:''}</span><span class="go" aria-hidden="true">→</span></a>`).join(''):''}
+function drawHome(){PAD.show();drawHRead();drawHRecap();drawHBk();const d=new Date(),h=d.getHours(),m=moon(today(),hm(d));
  $('hHi').textContent=(h<5?'Late night':h<12?'Good morning':h<17?'Good afternoon':'Good evening')+' · '+d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
  if(m){$('hMoon').innerHTML=moonSvg(m.f);$('hPhase').textContent=PH[m.i];$('hSub').textContent=`${m.lit}% lit · day ${Math.floor(m.age)+1} of the lunar cycle`}
  {const {ph,sb}=upcoming(2),f=x=>new Date(x.t).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});$('hNext').textContent=[...ph.map(x=>[x.d,`${QN[x.q]} ${f(x)}`]),...sb.map(x=>[x.d,`${x.n} ${new Date(x.d+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}`])].sort((a,b)=>a[0].localeCompare(b[0])).map(x=>x[1]).join(' · ')}
