@@ -715,7 +715,7 @@ a.hero:hover,a.hero:focus-visible{border-color:var(--acc);transform:translateY(-
     <a class="tile" href="#patterns" data-sec="patterns"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 34L17 16 27 26 38 10M27 26l9 13" class="ln" fill="none"/><circle cx="8" cy="34" r="3" class="f1"/><circle cx="17" cy="16" r="3" class="f1"/><circle cx="27" cy="26" r="3.6" class="acc"/><circle cx="38" cy="10" r="3" class="f1"/><circle cx="36" cy="39" r="3" class="f1"/></svg><b>Patterns</b><span>What keeps showing up, by card, rune and moon.</span><i id="hc_patterns"></i></a>
   </div>
   <p class="hlast" id="hLast"></p>
-  <div class="hbook" id="hBook"><button type="button" data-bk="backup">🗝️ Back up or restore</button><button type="button" data-bk="print">📖 Print the whole Grimoire</button><button type="button" data-bk="sync">🔄 Sync &amp; settings</button></div>
+  <div class="hbook" id="hBook"><button type="button" data-bk="sync">🔄 Sync &amp; settings</button></div>
 </section>
 
 <section id="vNew" hidden>
@@ -3267,8 +3267,13 @@ function syncDlg(){const st=window.GRIM?.status()||{},se=SETS(),bd=se.bdate||'';
   <h3 style="margin:0">About you</h3>
   <div class="syncf"><label for="syCraft">Craft name <small class="muted">(goes on the cover of your printed Grimoire)</small></label><input id="syCraft" value="${esc(se.craft||'')}" placeholder="Your craft name"></div>
   <div class="syncf"><label for="syBd">Birthday <small class="muted">(for your birthday year in review)</small></label><input id="syBd" type="date" value="${bd}"></div>
-  <div class="row"><button class="ghost" id="sySave">Save</button><button class="ghost" data-close>Close</button></div>`);
+  <div class="row"><button class="ghost" id="sySave">Save</button></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:6px 0">
+  <h3 style="margin:0">Your book</h3>
+  <div class="row"><button class="ghost" id="syBk">🗝️ Back up or restore</button><button class="ghost" id="syPr">📖 Print the whole Grimoire</button></div>
+  <div class="row"><button class="ghost" data-close>Close</button></div>`);
  drawSync();
+ $('syBk').onclick=()=>bkDlg();$('syPr').onclick=()=>grimDlg();
  const go=$('syGo');if(go)go.onclick=async()=>{const repo=$('syRepo').value,token=$('syTok').value;if(!repo.trim()||!token.trim()){$('syI').textContent='Add both the repository and the token.';return}
   go.disabled=true;$('syI').textContent='Checking with GitHub…';
   try{await GRIM.connect({repo,token});toast('Connected. Your Grimoire syncs now.');syncDlg()}catch(e){$('syI').textContent=e.message;go.disabled=false}};
