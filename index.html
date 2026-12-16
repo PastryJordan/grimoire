@@ -2830,7 +2830,7 @@ WRAP.build=(kind,close)=>{const end=close?close.d:today(),p=prevSab(end,kind==='
  const sig=SIG.items,sMade=sig.filter(made).length,sCh=sig.filter(x=>x.charged&&x.charged>=from&&x.charged<=end).length,sRel=sig.filter(x=>x.status==='released'&&(x.updated||0)>=ms).length;
  const pages=PR.items.filter(p=>p.kind==='page'&&made(p)).length,spAdd=SPELLS.items.filter(made).length,srcDone=SRC.items.filter(x=>x.status==='done'&&x.fin&&x.fin>=from&&x.fin<=end),srcAdd=SRC.items.filter(made).length;
  const S=[],pl2=(n,w,ws)=>`${n} ${n===1?w:(ws||w+'s')}`;
- S.push({cls:'w0',h:`<p class="wk">${esc(sub)}</p><h2 class="wbig">${esc(title)}</h2><p>${pl2(days,'day')} on the wheel.${kind==='year'&&(today().slice(5)===BDAY()||end.slice(5)===BDAY())?'<br><b>Happy birthday'+(SETS().craft?', '+esc(SETS().craft.split(/\s+/)[0]):'')+'.</b> 🎂':''}</p><p class="wtap">Tap to begin</p>`});
+ S.push({cls:'w0',h:`<p class="wk">${esc(sub)}</p><h2 class="wbig">${esc(title)}</h2><p>${pl2(days,'day')} on the wheel.${kind==='year'&&(today().slice(5)===BDAY()||end.slice(5)===BDAY())?'<br><b>Happy '+(BAGE(end)?BAGE(end)+' ':'')+'birthday'+(SETS().craft?', '+esc(SETS().craft.split(/\s+/)[0]):'')+'.</b> 🎂':''}</p><p class="wtap">Tap to begin</p>`});
  if(!E.length){S.push({cls:'w1',h:`<h2 class="wbig">A quiet stretch</h2><p>Nothing logged in this stretch yet. Rest counts too.</p>`});return S}
  S.push({cls:'w1',h:`<p class="wk">You showed up</p><div class="wnum">${E.length}</div><p>${E.length===1?'time':'times'}, on ${pl2(dset.length,'different day')}.</p><div class="wrow">${[[tarot.length,'tarot','tarot readings'],[runes.length,'rune pull'],[notes.length,'journal entry','journal entries'],[casts.length,'spell cast','spells cast']].filter(x=>x[0]).map(([n,w,ws])=>`<span><b>${n}</b>${n===1?w:(ws||w+'s')}</span>`).join('')}</div>`});
  if(tc.length){const [c,n]=tc[0],k=DECK[c];S.push({cls:'w2',h:`<p class="wk">Your card of the ${kind==='year'?'year':'season'}</p><img class="wcard" src="${esc(k.img)}" alt="${esc(c)}"><h2>${esc(c)}</h2><p>Showed up ${pl2(n,'time')}. <i>${esc(k.u)}</i></p>${tc[1]?`<p class="wsm">Runners-up: ${tc.slice(1,3).map(([c,n])=>esc(c)+' ('+n+')').join(', ')}</p>`:''}`})}
@@ -2862,7 +2862,7 @@ function drawHRecap(){const st=sabList().filter(x=>x.d<=today()).pop(),el=$('hRe
  const age=Math.round((new Date(today()+'T12:00')-new Date(st.d+'T12:00'))/864e5),bd=today().slice(5)===BDAY();
  if(age>2&&!bd){el.hidden=true;return}const yr=st.n==='Yule'||bd;
  el.hidden=false;el.dataset.wrap=yr?'year':'sab';
- el.innerHTML=`<span aria-hidden="true">${bd?'🎂':'✦'}</span><span><b>${bd?'Happy birthday! Your year in review is ready':yr?'Happy Yule! Your year in review is ready':`Happy ${esc(st.n)}! Your season recap is ready`}</b><small>Tap to play</small></span>`}
+ el.innerHTML=`<span aria-hidden="true">${bd?'🎂':'✦'}</span><span><b>${bd?`Happy ${BAGE()?BAGE()+' ':''}birthday! Your year in review is ready`:yr?'Happy Yule! Your year in review is ready':`Happy ${esc(st.n)}! Your season recap is ready`}</b><small>Tap to play</small></span>`}
 $('hRecap').onclick=()=>{const k=$('hRecap').dataset.wrap,st=sabList().filter(x=>x.d<=today()).pop(),age=Math.round((new Date(today()+'T12:00')-new Date(st.d+'T12:00'))/864e5);
  WRAP.open(k,age<=2&&(k==='sab'||st.n==='Yule')?st:null)};
 
@@ -3234,7 +3234,8 @@ fillForm();drawJournal();drawPatterns();for(const o of IDX)o.draw();drawHome();r
 
 /* ---------- sync & settings ---------- */
 function SETS(){let a=null;try{a=ALLDOCS}catch{}return (a||[]).find(x=>x?.id==='meta-settings')||ls.get('grimoire-settings',{})}
-function BDAY(){return SETS().bday||''}
+function BDAY(){const s=SETS();return (s.bdate||'').slice(5)||s.bday||''}
+function BAGE(on){const y=+(SETS().bdate||'').slice(0,4);if(!y)return '';const n=+String(on||today()).slice(0,4)-y,v=n%100;return n+(['th','st','nd','rd'][(v-20)%10]||['th','st','nd','rd'][v]||'th')}
 async function setsSave(p){const SETID='meta-settings',m={...SETS(),...p,id:SETID,type:'meta'};ls.set('grimoire-settings',m);
  if(ALLDOCS){ALLDOCS=ALLDOCS.filter(x=>x?.id!==SETID);ALLDOCS.push(m)}
  if(mode==='db'&&db){try{await db.doc(path+'/'+SETID).set(m)}catch{}}}
@@ -3247,7 +3248,7 @@ function drawSync(){if(!window.GRIM)return;const st=GRIM.status(),el=$('status')
  const d=$('syI');if(d){d.textContent=syncLine(st);const b=$('syBar');if(b){b.hidden=st.prog==null;b.firstChild.style.width=((st.prog||0)*100)+'%'}}}
 if(window.GRIM){GRIM.onStatus(drawSync);drawSync();setInterval(drawSync,60000)}
 $('status').addEventListener('click',()=>{if(window.GRIM?.status().update)GRIM.update();else syncDlg()});
-function syncDlg(){const st=window.GRIM?.status()||{},se=SETS(),bd=se.bday?'2000-'+se.bday:'';
+function syncDlg(){const st=window.GRIM?.status()||{},se=SETS(),bd=se.bdate||'';
  const setup=`<h3 style="margin:0">Connect your private repository</h3>
   <p class="note" style="margin:0">Your entries save on this device first, then sync to a <b>private</b> GitHub repository so your phone and computer share one book.</p>
   <ol class="syncsteps"><li>On GitHub, open <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b> and generate a new token.</li>
@@ -3265,7 +3266,7 @@ function syncDlg(){const st=window.GRIM?.status()||{},se=SETS(),bd=se.bday?'2000
   <hr style="border:0;border-top:1px solid var(--line);margin:6px 0">
   <h3 style="margin:0">About you</h3>
   <div class="syncf"><label for="syCraft">Craft name <small class="muted">(goes on the cover of your printed Grimoire)</small></label><input id="syCraft" value="${esc(se.craft||'')}" placeholder="Your craft name"></div>
-  <div class="syncf"><label for="syBd">Birthday <small class="muted">(for your year in review; the year doesn’t matter)</small></label><input id="syBd" type="date" value="${bd}"></div>
+  <div class="syncf"><label for="syBd">Birthday <small class="muted">(for your birthday year in review)</small></label><input id="syBd" type="date" value="${bd}"></div>
   <div class="row"><button class="ghost" id="sySave">Save</button><button class="ghost" data-close>Close</button></div>`);
  drawSync();
  const go=$('syGo');if(go)go.onclick=async()=>{const repo=$('syRepo').value,token=$('syTok').value;if(!repo.trim()||!token.trim()){$('syI').textContent='Add both the repository and the token.';return}
@@ -3273,7 +3274,7 @@ function syncDlg(){const st=window.GRIM?.status()||{},se=SETS(),bd=se.bday?'2000
   try{await GRIM.connect({repo,token});toast('Connected. Your Grimoire syncs now.');syncDlg()}catch(e){$('syI').textContent=e.message;go.disabled=false}};
  const nw=$('syNow');if(nw)nw.onclick=()=>GRIM.sync();
  const off=$('syOff');if(off)off.onclick=async()=>{if(!confirm('Disconnect this device from sync? Your entries stay on this device.'))return;await GRIM.disconnect(false);syncDlg()};
- $('sySave').onclick=async()=>{const v=$('syBd').value;await setsSave({craft:$('syCraft').value.trim(),bday:v?v.slice(5):''});toast('Saved.');drawHome()}}
+ $('sySave').onclick=async()=>{const v=$('syBd').value;await setsSave({craft:$('syCraft').value.trim(),bdate:v||'',bday:v?v.slice(5):''});toast('Saved.');drawHome()}}
 
 /* ---------- account sync ---------- */
 (async()=>{
