@@ -641,12 +641,13 @@ a.hero:hover,a.hero:focus-visible{border-color:var(--acc);transform:translateY(-
 .hread .srccov{width:34px;height:48px;font-size:18px;flex:none}
 .hread b{display:block;font-weight:600;line-height:1.25}.hread i{display:block;font-size:13px;color:var(--muted);font-style:normal}
 .hread .go{margin-left:auto;color:var(--acc)}
-.srcstudy{margin-top:30px;border-top:1px solid var(--line);padding-top:6px}
+.srcstudy{margin-top:30px;padding:10px 18px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
 .srcstudy>summary{cursor:pointer;font:22px Marcellus,serif;padding:8px 0;list-style:none}
 .srcstudy>summary::-webkit-details-marker{display:none}
 .srcstudy>summary::before{content:'▸ ';color:var(--acc)}.srcstudy[open]>summary::before{content:'▾ '}
-.srcstudy .bookbody{margin-top:8px}
-.srcstE>summary{cursor:pointer;font-weight:600;padding:6px 0}
+.srcstudy>summary small{font:13px Karla,system-ui,sans-serif;color:var(--soft);margin-left:10px}
+#srcStT{display:block;width:100%;box-sizing:border-box;min-height:280px;margin:4px 0 8px;padding:2px 0 0;border:0;border-radius:0;resize:none;overflow:hidden;background:transparent repeating-linear-gradient(to bottom,transparent 0,transparent 27px,var(--line) 27px,var(--line) 28px) local;color:var(--ink);font:16px/28px Karla,system-ui,sans-serif}
+#srcStT:focus{outline:none}
 .recapcta{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:-8px 0 24px;padding:14px 18px;border-radius:16px;border:1px solid #ffffff22;background:linear-gradient(120deg,#7a4a12,#b0466a 55%,#3a1d5c);color:#fff;font:inherit;cursor:pointer}
 .recapcta>span:first-child{font-size:30px}.recapcta b{display:block;font:20px/1.2 Marcellus,serif;font-weight:400}.recapcta small{opacity:.8}
 .wrapov{position:fixed;inset:0;z-index:8;background:#0b0507;display:grid;place-items:center}
@@ -887,7 +888,6 @@ a.hero:hover,a.hero:focus-visible{border-color:var(--acc);transform:translateY(-
       <div><span class="lab">My rating</span><div class="stars" id="srcER" role="group" aria-label="Rating"><button type="button" data-r="1" aria-label="1 star">★</button><button type="button" data-r="2" aria-label="2 stars">★</button><button type="button" data-r="3" aria-label="3 stars">★</button><button type="button" data-r="4" aria-label="4 stars">★</button><button type="button" data-r="5" aria-label="5 stars">★</button><span class="note" id="srcRL"></span></div></div>
       <label class="chk"><input type="checkbox" id="srcFav"> ♥ One of my go-to resources</label>
       <label>What I liked or found helpful<textarea id="srcN" rows="7" placeholder="What stuck with you? What changed how you practice? Anything you disagreed with?"></textarea></label>
-      <details class="srcstE" id="srcSD"><summary>Study notes <span class="muted">(optional)</span></summary><textarea id="srcS" rows="10" placeholder="Chapter notes, ideas to try, questions, page numbers…" aria-label="Study notes"></textarea></details>
       <label>A quote or takeaway to remember <span class="muted">(optional)</span><textarea id="srcQ" rows="2"></textarea></label>
       <label>Topics <span class="muted">(comma separated)</span><input id="srcTg" placeholder="herbalism, moon work, beginner friendly"></label>
     </fieldset>
@@ -2470,7 +2470,7 @@ SRC.put=async h=>{const i=SRC.items.findIndex(x=>x.id===h.id);if(i>=0)SRC.items[
  if(mode==='db'){try{await db.doc(path+'/'+h.id).set(JSON.parse(JSON.stringify(h)))}catch{status('Couldn’t save to your account — kept in this browser.');mode='local'}}
  if(mode==='local')ls.set(SRC.c.lsK,SRC.items)};
 SRC.del=async id=>{SRC.items=SRC.items.filter(x=>x.id!==id);if(mode==='db'){try{await db.doc(path+'/'+id).delete()}catch{}}else ls.set(SRC.c.lsK,SRC.items)};
-SRC.redraw=()=>{const h=location.hash;if(!h||h==='#home')drawHRead();if(h==='#practice')SRC.draw();else if(h.startsWith('#source/'))SRC.drawOne(decodeURIComponent(h.slice(8)))};
+SRC.redraw=()=>{const h=location.hash;if(!h||h==='#home')drawHRead();if(h.startsWith('#source/')&&(SRC.stDirty||document.activeElement?.id==='srcStT'))return;if(h==='#practice')SRC.draw();else if(h.startsWith('#source/'))SRC.drawOne(decodeURIComponent(h.slice(8)))};
 const srcURL=u=>{u=String(u||'').trim();if(!u)return '';if(!/^[a-z]+:/i.test(u))u='https://'+u;return /^https?:\/\/[^\s<>"]+$/i.test(u)?u:''};
 const srcStars=(n,cls='srcst')=>n?`<span class="${cls}" role="img" aria-label="Rated ${n} of 5">${'★'.repeat(n)}<span class="off">${'★'.repeat(5-n)}</span></span>`:'';
 const srcCov=(x,big)=>x.cover?`<img src="${esc(photoURL(x.cover))}" alt=""${big?' data-big="1"':''}>`:`<span aria-hidden="true">${(MD[x.media]||MD.other)[1]}</span>`;
@@ -2518,17 +2518,27 @@ SRC.drawOne=id=>{const x=SRC.items.find(s=>s.id===id),back=`<a class="btn ghost"
    ${url?`<p style="margin:12px 0 0"><a class="btn ghost sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open link ↗</a></p>`:''}
    ${tags.length?`<div class="tags" style="margin-top:12px">${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div></div>
    ${x.notes?`<h3 class="srch3">What I liked</h3><div class="bookbody">${paras(x.notes)}</div>`:'<p class="note" style="margin-top:22px">No notes yet. Tap Edit to write what you liked or found helpful.</p>'}
-   ${String(x.study||'').trim()?`<details class="srcstudy"><summary>Study notes</summary><div class="bookbody">${paras(x.study)}</div></details>`:''}
+   <details class="srcstudy" id="srcStD"${SRC.stOpen.has(x.id)?' open':''}><summary>Study notes<small id="srcStSt">${String(x.study||'').trim()?'':'empty'}</small></summary><textarea id="srcStT" aria-label="Study notes" placeholder="Chapter notes, ideas to try, questions, page numbers…" spellcheck="true">${esc(x.study||'')}</textarea></details>
    ${x.quote?`<h3 class="srch3">To remember</h3><div class="bookbody"><blockquote>${paras(x.quote)}</blockquote></div>`:''}
    ${cited.length?`<h3 class="srch3">Cited in my pages</h3><ul class="srccit">${cited.map(p=>`<li><a href="#page/${encodeURIComponent(p.id)}">${esc(p.title||'Untitled page')}</a></li>`).join('')}</ul>`:''}
-  </article></div>`};
+  </article></div>`;if(SRC.stOpen.has(x.id))stFit()};
 $('srcProf').addEventListener('click',e=>{if(e.target.closest('[data-sedit]')){const x=SRC.items.find(s=>s.id===decodeURIComponent(location.hash.slice(8)));if(x)SRC.openEd(x)}
  else{const im=e.target.closest('img[data-big]');if(im)openLB(im.src,'')}});
 
+/* study notes: always-on, autosaving */
+SRC.stOpen=new Set();SRC.stT=null;SRC.stDirty=false;
+const stFit=()=>{const t=$('srcStT');if(!t)return;t.style.height='auto';t.style.height=Math.max(280,t.scrollHeight+4)+'px'};
+SRC.stSave=async()=>{clearTimeout(SRC.stT);const t=$('srcStT');if(!t||!SRC.stDirty)return;const id=t.dataset.id;const x=SRC.items.find(s=>s.id===id);SRC.stDirty=false;if(!x)return;
+ const v=t.value;if((x.study||'')===v)return;const st=$('srcStSt');if(st)st.textContent='Saving…';
+ await SRC.put({...x,study:v,updated:Date.now()});const s2=$('srcStSt');if(s2){s2.textContent='Saved';setTimeout(()=>{if(s2.textContent==='Saved')s2.textContent=''},1600)}};
+$('srcProf').addEventListener('toggle',e=>{const d=e.target;if(d.id!=='srcStD')return;const id=decodeURIComponent(location.hash.slice(8));if(d.open){SRC.stOpen.add(id);stFit()}else{SRC.stOpen.delete(id);SRC.stSave()}},true);
+$('srcProf').addEventListener('input',e=>{if(e.target.id!=='srcStT')return;e.target.dataset.id=decodeURIComponent(location.hash.slice(8));SRC.stDirty=true;const st=$('srcStSt');if(st)st.textContent='';stFit();clearTimeout(SRC.stT);SRC.stT=setTimeout(SRC.stSave,700)});
+$('srcProf').addEventListener('focusout',e=>{if(e.target.id==='srcStT')SRC.stSave()});
+addEventListener('pagehide',()=>SRC.stSave());addEventListener('hashchange',()=>SRC.stSave());
 /* editing */
 SRC.openEd=(h={})=>{SRC.ed=h.id?JSON.parse(JSON.stringify(h)):{type:'source',media:'book',status:'done',rating:0,...h};SRC.nw=[];ls.set(SRDK,SRC.ed);
  if(location.hash==='#source-edit')SRC.fill();else location.hash='source-edit';scrollTo(0,0)};
-const srcF={srcT:'title',srcC:'creator',srcY:'year',srcW:'where',srcL:'link',srcD:'fin',srcN:'notes',srcS:'study',srcQ:'quote',srcTg:'tags'};
+const srcF={srcT:'title',srcC:'creator',srcY:'year',srcW:'where',srcL:'link',srcD:'fin',srcN:'notes',srcQ:'quote',srcTg:'tags'};
 const srcSave=()=>ls.set(SRDK,SRC.ed);
 const srcUI=()=>{const e=SRC.ed,m=MD[e.media]||MD.other;
  $('srcEMed').querySelectorAll('[data-md]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.md===(e.media||'other'))));
@@ -2540,7 +2550,7 @@ const srcUI=()=>{const e=SRC.ed,m=MD[e.media]||MD.other;
  $('srcEPic').innerHTML=e.cover?`<img src="${esc(photoURL(e.cover))}" alt="Cover">`:'<span class="note">No cover yet</span>';$('srcPicX').hidden=!e.cover};
 SRC.fill=()=>{if(!SRC.ed){SRC.ed=ls.get(SRDK,null);if(!SRC.ed){location.hash='practice';return}}const e=SRC.ed;
  $('srcEHead').textContent=e.id?'Edit source':'Add a source';$('srcEBack').href=e.id?'#source/'+encodeURIComponent(e.id):'#practice';$('srcEBack').textContent='← '+(e.id?(e.title||'Source'):'My Practice');
- for(const [k,f] of Object.entries(srcF))$(k).value=e[f]||'';$('srcFav').checked=!!e.fav;$('srcDel').hidden=!e.id;$('srcSD').open=!!String(e.study||'').trim();
+ for(const [k,f] of Object.entries(srcF))$(k).value=e[f]||'';$('srcFav').checked=!!e.fav;$('srcDel').hidden=!e.id;
  $('srcPhL').hidden=!assets;srcUI()};
 for(const [k,f] of Object.entries(srcF))$(k).addEventListener('input',()=>{if(SRC.ed){SRC.ed[f]=$(k).value;srcSave()}});
 $('srcFav').addEventListener('change',()=>{if(SRC.ed){SRC.ed.fav=$('srcFav').checked;srcSave()}});
