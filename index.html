@@ -649,8 +649,9 @@ a.hero:hover,a.hero:focus-visible{border-color:var(--acc);transform:translateY(-
 .bkpan{margin:16px 0 0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}.bkpan small{color:var(--soft)}.bkpan a.bkgo,.bkpan a.bkgo:visited{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:12px;background:var(--acc);color:var(--accInk);font-weight:700;text-decoration:none}.bkact{display:flex;gap:14px;flex-wrap:wrap}
 .lnk{background:none;border:0;padding:4px 0;min-height:0;font-weight:500;color:var(--soft);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer}
 html.reading,html.reading body{overflow:hidden}
-.reader{position:fixed;inset:0;z-index:60;background:var(--rbg,#17121f);color:var(--rfg,#eadfcb);display:block}
+.reader{position:fixed;inset:0;height:100dvh;overscroll-behavior:none;touch-action:manipulation;z-index:60;background:var(--rbg,#17121f);color:var(--rfg,#eadfcb);display:block}
 .reader[data-th=night]{--rch:#241c2ef2;--rln:#3a2f47}.reader[data-th=sepia]{--rch:#e6d7bcf2;--rln:#cdb894}.reader[data-th=day]{--rch:#efe9e1f2;--rln:#d9d0c4}
+.rdhot{position:absolute;left:0;right:0;z-index:1}.rdhot.top{top:0;height:calc(env(safe-area-inset-top) + 14px)}.rdhot.bot{bottom:0;height:calc(env(safe-area-inset-bottom) + 14px)}
 .rdbox{position:absolute;inset:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bottom) + 8px)}
 .rdbox foliate-view{display:block;width:100%;height:100%}
 .reader[data-pdf=night] foliate-view::part(filter){filter:invert(1) hue-rotate(180deg) brightness(.9)}.reader[data-pdf=sepia] foliate-view::part(filter){filter:sepia(.35)}
@@ -683,7 +684,7 @@ html.reading,html.reading body{overflow:hidden}
 .rdfs{display:block;margin:8px 2px;opacity:.75;font-size:12.5px}.rdpanel h4{margin:12px 0 2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
 .rdfx{display:block;font-size:14px;line-height:1.45}.rdfx mark{background:#e8c26a66;color:inherit;border-radius:3px;padding:0 1px}
 .rdpanel li button small,.rdpanel li button .rdhn{display:block;font-size:12px;opacity:.7;margin-top:3px}.rdpanel li button .rdhn{opacity:.9;font-style:italic}.rdhq{display:block;font-size:14px;line-height:1.45}
-.rdsel{position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 84px);min-height:46px;padding:0 20px;border-radius:999px;border:0;background:#e8c26a;color:#2a1636;font:inherit;font-weight:700;box-shadow:0 8px 24px #0008}
+.rdsel{position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);min-height:46px;padding:0 20px;border-radius:999px;border:0;background:#e8c26a;color:#2a1636;font:inherit;font-weight:700;box-shadow:0 8px 24px #0008}
 .rdsheet{position:absolute;z-index:6;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:560px;margin:0 auto;background:var(--rch);border:1px solid var(--rln);border-radius:18px;padding:16px;box-shadow:0 12px 40px #000a;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;flex-direction:column;gap:8px}
 .rdsheet blockquote{margin:0;max-height:30vh;overflow:auto;font:16px/1.5 Georgia,serif;border-left:3px solid #e8c26a;padding-left:12px}.rdsheet small{opacity:.75}
 .rdsheet textarea{width:100%;border-radius:10px;border:1px solid var(--rln);background:transparent;color:inherit;font:inherit;font-size:16px;padding:10px}
@@ -790,6 +791,7 @@ body.medon{overflow:hidden}
 <section id="vRead" class="reader" hidden aria-label="Reader">
   <div class="rdtop"><a class="rdb" id="rdBack" href="#library" aria-label="Close book">←</a><b id="rdT"></b><button class="rdb" type="button" id="rdGridB" aria-label="Page grid">▦</button><button class="rdb" type="button" id="rdTocB" aria-label="Contents">☰</button><button class="rdb" type="button" id="rdAaB" aria-label="Text and theme">Aa</button></div>
   <div class="rdbox" id="rdBox"></div>
+  <div class="rdhot top" data-hot aria-hidden="true"></div><div class="rdhot bot" data-hot aria-hidden="true"></div>
   <div class="rdmsg" id="rdMsg" hidden></div>
   <div class="rdgrid" id="rdGrid" hidden><div class="rdgh"><h3 id="rdGridH">Pages</h3><button class="rdb" type="button" id="rdGridX" aria-label="Close page grid">✕</button></div><div class="rdgl" id="rdGridL"></div></div>
   <div class="rdpanel" id="rdToc" hidden><div class="rdtabs" role="group" aria-label="Book panel"><button type="button" data-tab="toc" aria-pressed="true">Contents</button><button type="button" data-tab="hl" aria-pressed="false">Highlights</button><button type="button" data-tab="find" aria-pressed="false">Search</button></div>
@@ -2760,8 +2762,8 @@ async function openReader(id){const x=SRC.items.find(s=>s.id===id),R=$('vRead');
   bkSoft()}
  catch(e){console.error(e);if(BK.tok===tok)msg(`<p>${esc(e.message||'Couldn’t open this book.')}</p><a class="btn ghost" href="#source/${encodeURIComponent(id)}">← Back</a>`)}}
 function bkWire(doc){if(!doc||doc._bk)return;doc._bk=1;bkWireSel(doc);
- doc.addEventListener('click',e=>{if(e.target.closest?.('a[href]'))return;const sel=doc.getSelection?.();if(sel&&!sel.isCollapsed)return;
-  const w=doc.defaultView?.innerWidth||innerWidth,x=e.clientX%w;if(!$('rdQ').hidden)return;if(!$('rdToc').hidden||!$('rdAa').hidden){bkPanelOpen(null);return}
+ doc.addEventListener('click',e=>{if(e.target.closest?.('a[href]'))return;const sel=doc.getSelection?.();if(sel&&!sel.isCollapsed){bkChrome(true);return}
+  const fe=doc.defaultView?.frameElement,fr=fe?.getBoundingClientRect(),k=fe&&fe.offsetWidth?fr.width/fe.offsetWidth:1,B=$('rdBox').getBoundingClientRect(),w=B.width,x=(fr?fr.left:0)+e.clientX*k-B.left;if(!$('rdQ').hidden)return;if(!$('rdToc').hidden||!$('rdAa').hidden){bkPanelOpen(null);return}
   if(x<w*.28)BK.view?.goLeft();else if(x>w*.72)BK.view?.goRight();else bkChrome()});
  doc.addEventListener('keydown',bkKey);
  if(BK.fixed){let sx=0,sy=0;doc.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
@@ -2824,7 +2826,12 @@ let bkSelT=0;
 function bkWireSel(doc){doc.addEventListener('selectionchange',()=>{clearTimeout(bkSelT);bkSelT=setTimeout(()=>{
  const sel=doc.getSelection(),t=sel&&!sel.isCollapsed?sel.toString().replace(/\s+/g,' ').trim():'';
  if(t.length<2){if(BK.sel?.doc===doc){BK.sel=null;$('rdSel').hidden=true}return}
- const c=BK.view?.renderer?.getContents?.().find(x=>x.doc===doc);BK.sel={doc,range:sel.getRangeAt(0).cloneRange(),index:c?.index??BK.sec,text:t};$('rdSel').hidden=false},180)})}
+ const c=BK.view?.renderer?.getContents?.().find(x=>x.doc===doc);BK.sel={doc,range:sel.getRangeAt(0).cloneRange(),index:c?.index??BK.sec,text:t};$('rdSel').hidden=false;bkChrome(true);bkUnpan()},180)})}
+$('vRead').addEventListener('click',e=>{if(e.target.closest('[data-hot]'))bkChrome()});
+$('rdBox').addEventListener('click',e=>{if(e.target.closest('foliate-view'))bkChrome()});
+/* iPhone can pan the whole screen during a long-press; put it back so the bars stay on screen */
+function bkUnpan(){if($('vRead').hidden)return;const v=window.visualViewport;if((scrollX||scrollY)&&(!v||v.scale<=1.01))scrollTo(0,0)}
+addEventListener('scroll',bkUnpan,{passive:true});window.visualViewport?.addEventListener('scroll',bkUnpan);window.visualViewport?.addEventListener('resize',bkUnpan);
 $('rdSel').onclick=()=>{const s=BK.sel;if(!s)return;bkSheet(s,null)};
 /* the save sheet; also opens for an existing highlight */
 function bkSheet(sel,mark){BK.qSel=sel;BK.qMark=mark;$('rdSel').hidden=true;
