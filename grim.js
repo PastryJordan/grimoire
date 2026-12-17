@@ -191,6 +191,68 @@ window.GRIM.sendWidget=async data=>{const c=cfg();if(!c)throw new Error('Set up 
   await gh(P+'/git/refs/heads/main',{method:'PATCH',body:{sha:cm.sha,force:true}})}
  catch(e){if(e.status===404||e.status===403)throw new Error('GitHub said no. Check that the grimoire-widget repo exists and your token includes it.');if(e.status===409)throw new Error('The grimoire-widget repo is empty. Add a README on GitHub first.');throw e}
  return true};
+/* ---------- ebooks ----------
+   Book files live in a separate private repo (owner/grimoire-books), kept as ONE snapshot with no
+   history: removing a book really frees the space. Each device keeps the books it has opened in
+   its own IndexedDB ('grimoire-books'), so they read offline. Journal sync never touches them. */
+let _bdb;
+function bdb(){return _bdb||(_bdb=new Promise((res,rej)=>{const r=indexedDB.open('grimoire-books',1);
+ r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('files'))d.createObjectStore('files',{keyPath:'id'})};
+ r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+async function btx(mode,fn){const d=await bdb();return new Promise((res,rej)=>{const t=d.transaction('files',mode),s=t.objectStore('files');let out;
+ const r=fn(s);if(r&&'onsuccess' in r)r.onsuccess=()=>{out=r.result};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+const bGet=id=>btx('readonly',s=>s.get(id)),bPut=v=>btx('readwrite',s=>s.put(v)),bDel=id=>btx('readwrite',s=>s.delete(id));
+const bKeys=()=>btx('readonly',s=>s.getAllKeys());
+const booksRepo=()=>{const c=cfg();return c?(c.books||c.repo.split('/')[0]+'/grimoire-books'):null};
+const bookErr=e=>{if(e.status===404||e.status===403)return new Error('GitHub said no. Check that the grimoire-books repo exists and your token includes it.');
+ if(e.status===409)return new Error('The grimoire-books repo is empty. Add a README on GitHub first.');if(e.status===422)return new Error('GitHub refused that file (books must be under 100 MB).');return e};
+const dataURL=blob=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(String(f.result));f.onerror=()=>rej(f.error);f.readAsDataURL(blob)});
+let shelfQ=Promise.resolve();
+/* rewrite the shelf as one parentless commit: keep every file but `drop`, add `add` ({path,sha}) */
+function reshelf(add,drop){const run=async()=>{const R='/repos/'+booksRepo();
+ const ref=await gh(R+'/git/ref/heads/main'),cm=await gh(R+'/git/commits/'+ref.object.sha),tr=await gh(R+'/git/trees/'+cm.tree.sha+'?recursive=1');
+ const keep=tr.tree.filter(e=>e.type==='blob'&&!(drop||[]).includes(e.path)&&!(add||[]).some(a=>a.path===e.path)).map(e=>({path:e.path,mode:e.mode,type:'blob',sha:e.sha}));
+ const list=[...keep,...(add||[]).map(a=>({path:a.path,mode:'100644',type:'blob',sha:a.sha}))];
+ if(!list.length)list.push({path:'README.md',mode:'100644',type:'blob',content:'# grimoire-books\n\nMy Grimoire’s ebook shelf. Private. One snapshot, no history.\n'});
+ const t=await gh(R+'/git/trees',{method:'POST',body:{tree:list}});
+ const n=await gh(R+'/git/commits',{method:'POST',body:{message:'Bookshelf',tree:t.sha,parents:[]}});
+ await gh(R+'/git/refs/heads/main',{method:'PATCH',body:{sha:n.sha,force:true}})};
+ return shelfQ=shelfQ.catch(()=>{}).then(run)}
+const books={
+ available:()=>true,
+ connected:()=>!!cfg(),
+ repo:booksRepo,
+ /* keep a file on this device; returns its record (no upload yet) */
+ async keep(file,id){const name=file.name||'book',ext=(name.split('.').pop()||'').toLowerCase(),kind=ext==='pdf'||file.type==='application/pdf'?'pdf':'epub';
+  id=id||rid('bk');const rec={id,name,kind,size:file.size,path:'books/'+id+'.'+kind,local:true};
+  await bPut({id,blob:file,name,kind,size:file.size,at:Date.now()});return rec},
+ /* upload a kept file to grimoire-books; returns the blob sha */
+ async upload(rec,onProg){const c=cfg();if(!c)throw new Error('Set up sync first to keep books on GitHub.');if(!navigator.onLine)throw new Error('You’re offline.');
+  const f=await bGet(rec.id);if(!f)throw new Error('This book isn’t on this device anymore.');
+  onProg&&onProg('Preparing…');const u=await dataURL(f.blob),b64=u.slice(u.indexOf(',')+1);
+  onProg&&onProg('Uploading…');let sha;
+  try{sha=(await gh('/repos/'+booksRepo()+'/git/blobs',{method:'POST',body:{content:b64,encoding:'base64'}})).sha;
+   onProg&&onProg('Shelving…');await reshelf([{path:rec.path,sha}])}catch(e){throw bookErr(e)}
+  return sha},
+ /* the file, from this device or else downloaded (and kept) */
+ async file(rec,onProg){const f=await bGet(rec.id);if(f)return f.blob;
+  if(!rec.sha)throw new Error('This book was added on another device and hasn’t finished uploading yet.');
+  if(!cfg())throw new Error('Set up sync to download your books.');if(!navigator.onLine)throw new Error('You’re offline, and this book isn’t downloaded on this device yet.');
+  const r=await gh('/repos/'+booksRepo()+'/git/blobs/'+rec.sha,{raw:true});if(!r.ok)throw bookErr({status:r.status});
+  let blob;const total=+r.headers.get('content-length')||rec.size||0;
+  if(r.body&&onProg&&total){const rd=r.body.getReader(),parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onProg(Math.min(1,got/total))}blob=new Blob(parts)}
+  else blob=await r.blob();
+  blob=new Blob([blob],{type:rec.kind==='pdf'?'application/pdf':'application/epub+zip'});
+  await bPut({id:rec.id,blob,name:rec.name,kind:rec.kind,size:blob.size,at:Date.now()});return blob},
+ has:async id=>!!(await bGet(id)),
+ downloaded:async()=>new Set(await bKeys()),
+ forget:id=>bDel(id),
+ /* take a book off the shelf for good: from GitHub and this device */
+ async remove(rec){await bDel(rec.id).catch(()=>{});if(rec.sha&&cfg())try{await reshelf([],[rec.path])}catch(e){throw bookErr(e)}},
+ async usage(){let n=0,bytes=0;await btx('readonly',s=>{const q=s.openCursor();q.onsuccess=()=>{const c=q.result;if(c){n++;bytes+=c.value.size||0;c.continue()}};return null});return {n,bytes}}
+};
+window.GRIM.books=books;
+navigator.storage?.persist?.().catch(()=>{});
 addEventListener('online',()=>{stSet({state:cfg()?'idle':'local'});soon(500)});
 addEventListener('offline',()=>cfg()&&stSet({state:'offline'}));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')soon(800)});
