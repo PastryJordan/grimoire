@@ -22,6 +22,7 @@
 [data-sec=journal]{--icon:#2a5099;--bg:#0c1528;--cloth:#13203a;--cloth2:#1c2e52;--panel:#1a2a49;--line:#35496f;--soft:#bdcbe5;--well:#08101f;--hov:#213459;--hero:#253c69}
 [data-sec=spells]{--icon:#a8461d;--bg:#200f0a;--cloth:#2f1810;--cloth2:#42221a;--panel:#3a1d14;--line:#6b3a28;--soft:#e0c6b8;--well:#170a06;--hov:#48261a;--hero:#55301f}
 [data-sec=practice]{--icon:#1d7a72;--bg:#0a1918;--cloth:#112624;--cloth2:#183633;--panel:#15302d;--line:#2f5551;--soft:#bcd7d3;--well:#071110;--hov:#1c3d39;--hero:#21504a}
+[data-sec=library]{--icon:#7a3566;--bg:#1e0f1a;--cloth:#2c1627;--cloth2:#3c1f35;--panel:#351b2f;--line:#5e3654;--soft:#dcc3d4;--well:#14090f;--hov:#432540;--hero:#4d2a47}
 [data-sec=patterns]{--icon:#8a5e14;--bg:#1d160c;--cloth:#2a2012;--cloth2:#3a2c18;--panel:#342817;--line:#5f4b2d;--soft:#ddcdb2;--well:#150f07;--hov:#40311f;--hero:#4b3920}
 body{transition:background-color .35s}
 .tile{background:var(--panel)}
@@ -683,8 +684,12 @@ html.reading,html.reading body{overflow:hidden}
 #srcStT:focus{outline:none}
 .medbar{display:flex;align-items:center;gap:14px;margin:18px 0 0;padding:10px 18px;border-radius:16px;text-decoration:none;color:#fbe8b8;border:1px solid rgba(240,192,74,.45);background:linear-gradient(110deg,rgba(240,192,74,.30),rgba(200,140,40,.14) 60%,rgba(240,192,74,.06)),var(--panel);transition:border-color .15s,transform .15s}
 .medbar:hover,.medbar:focus-visible{border-color:#f0c04a;transform:translateY(-2px)}
+.prstat{cursor:default;pointer-events:none}
 .medbar svg{width:40px;height:40px;flex:none}.medbar .mf{fill:#f0a83a}.medbar .mi{fill:#fff1c4}.medbar .mb{fill:#f3e9d8;stroke:#8a5e14;stroke-width:1.2}.medbar .mw{stroke:#3a2a10;stroke-width:2;stroke-linecap:round}
 .medbar b{display:block;font:20px Marcellus,serif;font-weight:400;color:#ffe3a0}.medbar i{display:block;font-style:normal;font-size:13px;color:#e9d3a2;opacity:.85}.medbar .go{margin-left:auto;color:#f0c04a;font-size:20px}
+.medbar.librow{margin-top:12px;color:#f1def0;border-color:rgba(201,140,210,.45);background:linear-gradient(110deg,rgba(170,90,170,.32),rgba(110,50,110,.16) 60%,rgba(201,140,210,.06)),var(--panel)}
+.medbar.librow:hover,.medbar.librow:focus-visible{border-color:#d9a0e0}.medbar.librow b{color:#f6d6f4}.medbar.librow i{color:#e5c9e3}.medbar.librow .go{color:#d9a0e0}
+.medbar.librow .b1{fill:#b0558f}.medbar.librow .b2{fill:#e8c26a}.medbar.librow .b3{fill:#7a5cc0}.medbar.librow .bl{stroke:#f3e9d8;stroke-width:1.6;stroke-linecap:round;fill:none}
 .medh{font:32px Marcellus,serif;font-weight:400;margin:6px 0 2px;color:#ffe3a0}
 .medsc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 @media (max-width:560px){.medsc{grid-template-columns:1fr}}
@@ -762,7 +767,7 @@ body.medon{overflow:hidden}
 <main class="band"><div class="wrap">
 
 <section id="vRead" class="reader" hidden aria-label="Reader">
-  <div class="rdtop"><a class="rdb" id="rdBack" href="#practice" aria-label="Close book">←</a><b id="rdT"></b><button class="rdb" type="button" id="rdTocB" aria-label="Contents">☰</button><button class="rdb" type="button" id="rdAaB" aria-label="Text and theme">Aa</button></div>
+  <div class="rdtop"><a class="rdb" id="rdBack" href="#library" aria-label="Close book">←</a><b id="rdT"></b><button class="rdb" type="button" id="rdTocB" aria-label="Contents">☰</button><button class="rdb" type="button" id="rdAaB" aria-label="Text and theme">Aa</button></div>
   <div class="rdbox" id="rdBox"></div>
   <div class="rdmsg" id="rdMsg" hidden></div>
   <div class="rdpanel" id="rdToc" hidden><h3>Contents</h3><div id="rdTocL"></div></div>
@@ -801,6 +806,7 @@ body.medon{overflow:hidden}
     <a class="tile" href="#patterns" data-sec="patterns"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 34L17 16 27 26 38 10M27 26l9 13" class="ln" fill="none"/><circle cx="8" cy="34" r="3" class="f1"/><circle cx="17" cy="16" r="3" class="f1"/><circle cx="27" cy="26" r="3.6" class="acc"/><circle cx="38" cy="10" r="3" class="f1"/><circle cx="36" cy="39" r="3" class="f1"/></svg><b>Patterns</b><span>What keeps showing up, by card, rune and moon.</span><i id="hc_patterns"></i></a>
   </div>
   <a class="medbar" href="#meditate"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6c4 5 6 8 6 11.5a6 6 0 0 1-12 0C18 14 20 11 24 6z" class="mf"/><path d="M24 12c2 3 3 4.5 3 6.3a3 3 0 0 1-6 0c0-1.8 1-3.3 3-6.3z" class="mi"/><path d="M17 26h14v16H17z" class="mb"/><path d="M24 23v3" class="mw"/></svg><span><b>Meditate</b><i>Candle or breath · sit a while</i></span><span class="go" aria-hidden="true">→</span></a>
+  <a class="medbar librow" href="#library"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="12" width="7" height="28" rx="1.5" class="b1"/><rect x="16" y="9" width="8" height="31" rx="1.5" class="b2"/><rect x="25" y="14" width="6" height="26" rx="1.5" class="b3"/><rect x="31" y="12" width="7" height="29" rx="1.5" transform="rotate(14 34.5 26.5)" class="b1"/><path d="M18 15h4M18 34h4M9.5 17h4" class="bl"/><path d="M6 41h36" class="bl"/></svg><span><b>Library</b><i id="hLibI">Your books, sources and bookshelf</i></span><span class="go" aria-hidden="true">→</span></a>
   <p class="hlast" id="hLast"></p>
   <div class="hbook" id="hBook"><button type="button" data-bk="sync">🔄 Sync &amp; settings</button></div>
 </section>
@@ -941,11 +947,14 @@ body.medon{overflow:hidden}
   </div>
   <div id="prList"></div>
 </section>
-<section id="v_src" hidden><div id="srcWrap"></div></section>
+<section id="v_src" hidden>
+  <div class="hbtop"><div><h2>Library</h2><p class="note" id="libCount"></p></div></div>
+  <input id="libQ" class="hbq" type="search" placeholder="Search books, sources and notes…" aria-label="Search the library">
+  <div id="srcWrap"></div></section>
 <section id="v_src1" hidden><div id="srcProf"></div></section>
 <section id="v_srcE" hidden>
   <div class="nwrap hed">
-    <div class="row hbar"><a class="btn ghost" id="srcEBack" href="#practice">← My Practice</a></div>
+    <div class="row hbar"><a class="btn ghost" id="srcEBack" href="#library">← Library</a></div>
     <h2 id="srcEHead"></h2>
     <fieldset><legend>What it is</legend>
       <div class="chips" id="srcEMed" role="group" aria-label="Kind of resource"><button type="button" data-md="book">📚 Book</button><button type="button" data-md="audiobook">🎧 Audiobook</button><button type="button" data-md="podcast">🎙️ Podcast</button><button type="button" data-md="class">🎓 Class</button><button type="button" data-md="video">📺 Video</button><button type="button" data-md="website">🌐 Website</button><button type="button" data-md="article">📰 Article</button><button type="button" data-md="teacher">🧙 Teacher</button><button type="button" data-md="other">✨ Other</button></div>
@@ -2520,7 +2529,7 @@ function prExDlg(pageId){const chs=prCh().filter(c=>prPg(c.id).length),orph=prOr
   let groups,book=null,name,srcs=[];const srcAll=()=>[...SRC.items];
   if(v.startsWith('page:')){const p=PR.items.find(x=>x.id===v.slice(5));groups=[{ch:prCh().find(c=>c.id===p.chapter),pages:[p]}];name='my-practice-'+slugify(p.title)}
   else if(v.startsWith('ch:')){const id=v.slice(3),c=prCh().find(x=>x.id===id);groups=[{ch:c,pages:(c?prPg(id):orph).filter(ok)}];book={title:c?.title||'Unsorted',sub:'From My Practice · The Grimoire'};name='my-practice-'+slugify(c?.title||'unsorted')}
-  else if(v==='src'){groups=[];srcs=srcAll();book={title:'Sources & Resources',sub:'From My Practice · The Grimoire'};name='my-sources'}
+  else if(v==='src'){groups=[];srcs=srcAll();book={title:'Sources & Resources',sub:'From my Library · The Grimoire'};name='my-sources'}
   else{if($('pxS')?.checked)srcs=srcAll();groups=[...chs.map(c=>({ch:c,pages:prPg(c.id).filter(ok)})),...(orph.length?[{ch:null,pages:orph.filter(ok)}]:[])];book={title:'My Practice',sub:'The Grimoire'};name='my-practice'}
   groups=groups.filter(g=>g.pages.length);if(!groups.length&&!srcs.length){$('pxI').textContent='Nothing to export. Every page there is still a draft.';return}
   $('pxGo').disabled=true;
@@ -2534,7 +2543,7 @@ const slugify=s=>String(s||'page').toLowerCase().normalize('NFKD').replace(/[^\w
 const MD={book:['Book','📚','Author','read'],audiobook:['Audiobook','🎧','Author or narrator','listen to'],podcast:['Podcast','🎙️','Host','listen to'],class:['Class','🎓','Teacher','take'],video:['Video','📺','Creator or channel','watch'],website:['Website','🌐','Creator','read'],article:['Article','📰','Author','read'],teacher:['Teacher','🧙','Community or school','learn from'],other:['Other','✨','Creator','check out']};
 const SST={want:'Want to',reading:'In progress',done:'Finished'};
 const sstL=(s,md)=>s==='want'?'Want to '+(MD[md]||MD.other)[3]:SST[s]||SST.done;
-const SRC={c:{P:'src',key:'practice',one:'source',many:'sources',type:'source',lsK:'grimoire-sources-v1',seedK:'grimoire-sources-seeded',meta:'meta-sources-seeded',seed:[],noHome:true},items:ls.get('grimoire-sources-v1',[]),ed:null,nw:[],f:{md:'',st:'',sort:'new'}};
+const SRC={c:{P:'src',key:'library',one:'source',many:'sources',type:'source',lsK:'grimoire-sources-v1',seedK:'grimoire-sources-seeded',meta:'meta-sources-seeded',seed:[],noHome:true},items:ls.get('grimoire-sources-v1',[]),ed:null,nw:[],f:{md:'',st:'',sort:'new'}};
 IDX.push(SRC);
 const SRDK='grimoire-source-draft-v1';
 SRC.seedLocal=()=>ls.set(SRC.c.seedK,true);
@@ -2542,7 +2551,7 @@ SRC.put=async h=>{const i=SRC.items.findIndex(x=>x.id===h.id);if(i>=0)SRC.items[
  if(mode==='db'){try{await db.doc(path+'/'+h.id).set(JSON.parse(JSON.stringify(h)))}catch{status('Couldn’t save to your account — kept in this browser.');mode='local'}}
  if(mode==='local')ls.set(SRC.c.lsK,SRC.items)};
 SRC.del=async id=>{const gone=SRC.items.find(x=>x.id===id);if(gone?.ebook&&window.GRIM?.books)GRIM.books.remove(gone.ebook).catch(()=>{});SRC.items=SRC.items.filter(x=>x.id!==id);if(mode==='db'){try{await db.doc(path+'/'+id).delete()}catch{}}else ls.set(SRC.c.lsK,SRC.items)};
-SRC.redraw=()=>{const h=location.hash;if(h.startsWith('#read/'))return;if(!h||h==='#home')drawHRead();if(h.startsWith('#source/')&&(SRC.stDirty||document.activeElement?.id==='srcStT'))return;if(h==='#practice')SRC.draw();else if(h.startsWith('#source/'))SRC.drawOne(decodeURIComponent(h.slice(8)))};
+SRC.redraw=()=>{const h=location.hash;if(h.startsWith('#read/'))return;if(!h||h==='#home')drawHRead();if(h.startsWith('#source/')&&(SRC.stDirty||document.activeElement?.id==='srcStT'))return;if(h==='#library')SRC.draw();else if(h.startsWith('#source/'))SRC.drawOne(decodeURIComponent(h.slice(8)))};
 const srcURL=u=>{u=String(u||'').trim();if(!u)return '';if(!/^[a-z]+:/i.test(u))u='https://'+u;return /^https?:\/\/[^\s<>"]+$/i.test(u)?u:''};
 const srcStars=(n,cls='srcst')=>n?`<span class="${cls}" role="img" aria-label="Rated ${n} of 5">${'★'.repeat(n)}<span class="off">${'★'.repeat(5-n)}</span></span>`:'';
 const srcCov=(x,big)=>x.cover?`<img src="${esc(photoURL(x.cover))}" alt=""${big?' data-big="1"':''}>`:`<span aria-hidden="true">${(MD[x.media]||MD.other)[1]}</span>`;
@@ -2550,8 +2559,8 @@ const srcTags=x=>String(x.tags||'').split(',').map(t=>t.trim()).filter(Boolean);
 const srcIdeas=[{title:'Cunningham’s Encyclopedia of Magical Herbs',creator:'Scott Cunningham',media:'book',where:'The source of the herbs in my Herbarium'},{title:'Cunningham’s Encyclopedia of Crystal, Gem & Metal Magic',creator:'Scott Cunningham',media:'book',where:'The source of the stones in my Crystals'}];
 const srcCited=id=>PR.items.filter(p=>p.kind==='page'&&(p.body||'').includes(`data-ln="source:${id}"`));
 
-/* list (shown under the chapters on #practice) */
-SRC.draw=()=>{const all=SRC.items,f=SRC.f,q=($('prQ')?.value||'').trim().toLowerCase(),terms=q.split(/\s+/).filter(Boolean);
+/* list (the Library page) */
+SRC.draw=()=>{const all=SRC.items,f=SRC.f,q=($('libQ')?.value||'').trim().toLowerCase(),terms=q.split(/\s+/).filter(Boolean);
  const counts={};for(const x of all)counts[x.media||'other']=(counts[x.media||'other']||0)+1;
  if(f.md&&!counts[f.md])f.md='';
  const hay=x=>[x.title,x.creator,x.where,x.notes,x.study,x.quote,x.tags,(MD[x.media]||MD.other)[0]].join(' ').toLowerCase();
@@ -2564,9 +2573,8 @@ SRC.draw=()=>{const all=SRC.items,f=SRC.f,q=($('prQ')?.value||'').trim().toLower
   return `<a class="srccard" href="#source/${encodeURIComponent(x.id)}"><div class="srccov">${srcCov(x)}</div><div><small class="srcmd">${m[1]} ${m[0]}${x.year?' · '+esc(x.year):''}</small><b>${esc(x.title||'Untitled')}</b>${x.creator?`<i>${esc(x.creator)}</i>`:''}
    <div class="srcmeta">${srcStars(x.rating)}<span class="sb ss-${x.status||'done'}">${esc(sstL(x.status||'done',x.media))}</span>${x.fav?'<span class="srcfav" title="Go-to resource">♥</span>':''}</div>
    ${sn?`<p class="srcsn">${esc(sn.length>130?sn.slice(0,127).trim()+'…':sn)}</p>`:''}</div></a>`};
- const n=all.length;
- $('srcWrap').innerHTML=`<section class="srcsec" aria-labelledby="srcH"><header class="srchead"><h2 id="srcH" class="prh">${prTog('_sources','📚','Sources & Resources',n?`${n} ${n===1?'resource':'resources'} that shaped your practice`:'Books, podcasts, classes and teachers that shaped your practice.',!!terms.length)}</h2><button class="pri" type="button" data-sadd>Add a source</button></header><div class="prbody" id="prb-_sources"${terms.length||!PR.fold.has('_sources')?'':' hidden'}>
-  ${bkShelf()}
+ const n=all.length,ne=all.filter(x=>x.ebook).length;$('libCount').textContent=n?`${n} ${n===1?'source':'sources'}${ne?` · ${ne} ${ne===1?'ebook':'ebooks'}`:''}`:'';
+ $('srcWrap').innerHTML=`${bkShelf()}<section class="srcsec" aria-labelledby="srcH"><header class="srchead"><h2 id="srcH" class="prh"><span class="prtog prstat"><span class="prico" aria-hidden="true">📚</span><span class="prtt"><span>Sources &amp; Resources</span><small>${n?`${n} ${n===1?'resource':'resources'} that shaped your practice`:'Books, podcasts, classes and teachers that shaped your practice.'}</small></span></span></h2><button class="pri" type="button" data-sadd>Add a source</button></header><div class="prbody" id="prb-_sources">
   ${n?`${kinds.length>1?`<div class="chips srcf" role="group" aria-label="Kind of resource"><button type="button" data-smd="" aria-pressed="${!f.md}">All</button>${kinds.map(k=>`<button type="button" data-smd="${k}" aria-pressed="${f.md===k}">${MD[k][1]} ${MD[k][0]} <small>${counts[k]}</small></button>`).join('')}</div>`:''}
    <div class="jfil srcsel"><select data-sf="st" aria-label="Status"><option value="">Any status</option><option value="want"${f.st==='want'?' selected':''}>Want to</option><option value="reading"${f.st==='reading'?' selected':''}>In progress</option><option value="done"${f.st==='done'?' selected':''}>Finished</option><option value="fav"${f.st==='fav'?' selected':''}>♥ Go-to resources</option></select>
    <select data-sf="sort" aria-label="Sort"><option value="new">Recently added</option><option value="rating"${f.sort==='rating'?' selected':''}>Highest rated</option><option value="title"${f.sort==='title'?' selected':''}>Title A–Z</option><option value="creator"${f.sort==='creator'?' selected':''}>Author / creator</option></select></div>
@@ -2576,10 +2584,10 @@ SRC.draw=()=>{const all=SRC.items,f=SRC.f,q=($('prQ')?.value||'').trim().toLower
 $('srcWrap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.sadd!=null)SRC.openEd({});else if(d.sidea!=null)SRC.openEd({...srcIdeas[+d.sidea]});else if(d.smd!=null){SRC.f.md=d.smd;SRC.draw()}});
 $('srcWrap').addEventListener('change',e=>{const s=e.target.closest('[data-sf]');if(!s)return;SRC.f[s.dataset.sf]=s.value;SRC.draw()});
-$('prQ').addEventListener('input',SRC.draw);
+$('libQ').addEventListener('input',SRC.draw);
 
 /* reading */
-SRC.drawOne=id=>{const x=SRC.items.find(s=>s.id===id),back=`<a class="btn ghost" href="#practice">← My Practice</a>`;
+SRC.drawOne=id=>{const x=SRC.items.find(s=>s.id===id),back=`<a class="btn ghost" href="#library">← Library</a>`;
  if(!x){$('srcProf').innerHTML=`<div class="prread"><div class="row hbar">${back}</div><div class="hempty">${mode==='db'||!window.claude?.use?'This source isn’t in your list anymore.':'Loading…'}</div></div>`;return}
  const m=MD[x.media]||MD.other,url=srcURL(x.link),tags=srcTags(x),cited=srcCited(x.id),paras=s=>String(s||'').trim().split(/\n{2,}/).map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('');
  $('srcProf').innerHTML=`<div class="prread"><div class="row hbar">${back}<button class="pri" data-sedit>Edit</button></div>
@@ -2668,7 +2676,7 @@ async function bkFlush(){if(bkBusy||!bkOK()||!GRIM.books.connected()||!navigator
   catch(e){(BK.fail||(BK.fail=new Set())).add(x.ebook.id);toast(e.message||'Couldn’t upload that book. It stays on this device and will try again later.')}
   finally{BK.up.delete(x.id);bkSoft()}}}
  finally{bkBusy=false}}
-function bkSoft(){const h=location.hash;if(h==='#practice')SRC.draw();else if(h.startsWith('#source/'))SRC.drawOne(decodeURIComponent(h.slice(8)))}
+function bkSoft(){const h=location.hash;if(h==='#library')SRC.draw();else if(h.startsWith('#source/'))SRC.drawOne(decodeURIComponent(h.slice(8)))}
 addEventListener('online',()=>{BK.fail=null;setTimeout(bkFlush,1500)});
 setTimeout(()=>bkRefresh().then(()=>{bkSoft();bkFlush()}),2500);
 
@@ -2704,7 +2712,7 @@ async function openReader(id){const x=SRC.items.find(s=>s.id===id),R=$('vRead');
  $('rdT').textContent=x?.title||'';$('rdBack').href='#source/'+encodeURIComponent(id);$('rdPct').textContent='';$('rdCh').textContent='';$('rdToc').hidden=true;$('rdAa').hidden=true;
  R.hidden=false;document.documentElement.classList.add('reading');R.classList.add('chrome');bkStyle();
  const msg=t=>{$('rdMsg').hidden=!t;$('rdMsg').innerHTML=t||''};
- if(!x||!x.ebook){msg(`<p>${x?'This source has no ebook.':'This book isn’t on your shelf anymore.'}</p><a class="btn ghost" href="#practice">← My Practice</a>`);return}
+ if(!x||!x.ebook){msg(`<p>${x?'This source has no ebook.':'This book isn’t on your shelf anymore.'}</p><a class="btn ghost" href="#library">← Library</a>`);return}
  BK.id=id;const tok={};BK.tok=tok;
  try{msg('<p>Opening…</p>');
   const blob=await GRIM.books.file(x.ebook,f=>{if(BK.tok===tok)msg(`<p>Downloading… ${Math.round(f*100)}%</p><i class="bkbar big"><i style="width:${Math.round(f*100)}%"></i></i>`)});BK.local.add(x.ebook.id);
@@ -2764,8 +2772,8 @@ const srcUI=()=>{const e=SRC.ed,m=MD[e.media]||MD.other;
  $('srcER').querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.r<=(e.rating||0))));
  $('srcRL').textContent=e.rating?['','Not for me','It was okay','Good','Really good','Changed my practice'][e.rating]:'Tap a star (tap again to clear)';
  $('srcEPic').innerHTML=e.cover?`<img src="${esc(photoURL(e.cover))}" alt="Cover">`:'<span class="note">No cover yet</span>';$('srcPicX').hidden=!e.cover};
-SRC.fill=()=>{if(!SRC.ed){SRC.ed=ls.get(SRDK,null);if(!SRC.ed){location.hash='practice';return}}const e=SRC.ed;
- $('srcEHead').textContent=e.id?'Edit source':'Add a source';$('srcEBack').href=e.id?'#source/'+encodeURIComponent(e.id):'#practice';$('srcEBack').textContent='← '+(e.id?(e.title||'Source'):'My Practice');
+SRC.fill=()=>{if(!SRC.ed){SRC.ed=ls.get(SRDK,null);if(!SRC.ed){location.hash='library';return}}const e=SRC.ed;
+ $('srcEHead').textContent=e.id?'Edit source':'Add a source';$('srcEBack').href=e.id?'#source/'+encodeURIComponent(e.id):'#library';$('srcEBack').textContent='← '+(e.id?(e.title||'Source'):'Library');
  for(const [k,f] of Object.entries(srcF))$(k).value=e[f]||'';$('srcFav').checked=!!e.fav;$('srcDel').hidden=!e.id;
  $('srcPhL').hidden=!assets;srcUI()};
 for(const [k,f] of Object.entries(srcF))$(k).addEventListener('input',()=>{if(SRC.ed){SRC.ed[f]=$(k).value;srcSave()}});
@@ -2787,9 +2795,9 @@ $('srcSave').addEventListener('click',async()=>{const e=SRC.ed;if(!e)return;cons
  const keep=new Set([x.cover].filter(Boolean)),gone=[...SRC.nw,...(old?.cover?[old.cover]:[])].filter(id=>!keep.has(id));if(gone.length)dropPhotos(gone);
  ls.del(SRDK);SRC.ed=null;SRC.nw=[];location.hash='source/'+encodeURIComponent(x.id);toast(old?'Saved.':'Added to your sources.')});
 $('srcCancel').addEventListener('click',()=>{const e=SRC.ed,old=e?.id?SRC.items.find(x=>x.id===e.id):null;if(SRC.nw.length)dropPhotos(SRC.nw);
- ls.del(SRDK);SRC.ed=null;SRC.nw=[];location.hash=old?'source/'+encodeURIComponent(old.id):'practice'});
+ ls.del(SRDK);SRC.ed=null;SRC.nw=[];location.hash=old?'source/'+encodeURIComponent(old.id):'library'});
 $('srcDel').addEventListener('click',async()=>{const e=SRC.ed,x=e?.id&&SRC.items.find(s=>s.id===e.id);if(!x)return;
- if(SRC.nw.length)dropPhotos(SRC.nw);await SRC.del(x.id);ls.del(SRDK);SRC.ed=null;SRC.nw=[];location.hash='practice';let undone=false;
+ if(SRC.nw.length)dropPhotos(SRC.nw);await SRC.del(x.id);ls.del(SRDK);SRC.ed=null;SRC.nw=[];location.hash='library';let undone=false;
  toast(`“${x.title}” deleted.`,()=>{undone=true;SRC.put(x).then(SRC.redraw)});
  if(x.cover)setTimeout(()=>{if(!undone&&!SRC.items.some(s=>s.id===x.id))dropPhotos([x.cover])},6500)});
 
@@ -3444,7 +3452,7 @@ $('pad').addEventListener('input',()=>{PAD.dirty=true;$('padSt').textContent='';
 $('pad').addEventListener('blur',()=>{if(PAD.dirty)PAD.save()});
 addEventListener('pagehide',()=>{if(PAD.dirty)PAD.save()});
 $('padClr').onclick=()=>{const old=$('pad').value;$('pad').value='';PAD.dirty=true;PAD.save();PAD.show();toast('Scratch pad cleared.',()=>{$('pad').value=old;PAD.dirty=true;PAD.save();PAD.show()})};
-function drawHRead(){const el=$('hRead');if(!el)return;const L=SRC.items.filter(x=>x.status==='reading'&&!/podcast|teacher/.test(x.media||'')).sort((a,b)=>(b.updated||b.created||0)-(a.updated||a.created||0));
+function drawHRead(){const li=$('hLibI');if(li){const n=SRC.items.length,ne=SRC.items.filter(x=>x.ebook).length;li.textContent=n?`${n} ${n===1?'source':'sources'}${ne?` · ${ne} on your bookshelf`:''}`:'Your books, sources and bookshelf'}const el=$('hRead');if(!el)return;const L=SRC.items.filter(x=>x.status==='reading'&&!/podcast|teacher/.test(x.media||'')).sort((a,b)=>(b.updated||b.created||0)-(a.updated||a.created||0));
  el.hidden=!L.length;el.innerHTML=L.length?`<small>Currently ${L.every(x=>x.media==='audiobook')?'listening to':'reading'}</small>`+L.map(x=>`<a href="#${x.ebook&&bkOK()?'read':'source'}/${encodeURIComponent(x.id)}"><span class="srccov">${srcCov(x)}</span><span><b>${esc(x.title||'Untitled')}</b>${x.creator?`<i>${esc(x.creator)}</i>`:''}</span><span class="go" aria-hidden="true">${x.ebook&&bkOK()?'📖 '+(bkPctOf(x)??0)+'%':'→'}</span></a>`).join(''):''}
 const WIDK='grimoire-widget-sent';
 function widPull(){const d=today(),day=R.filter(r=>r.date===d),late=(a,b)=>(b.time||'').localeCompare(a.time||'')||(b.created||0)-(a.created||0);
@@ -3647,8 +3655,8 @@ function route(){const h=location.hash.slice(1)||'home';let v=h,arg='';
  if(v==='write')fillNote();
  $('vCal').hidden=v!=='calendar';if(v==='calendar'){drawCal();nav='home'}
  $('vCast').hidden=v!=='cast';if(v==='cast'){fillCast();nav='spells'}
- if(v==='read')nav='practice';
- document.body.dataset.sec=({home:'home',new:'tarot',runes:'runes',journal:'journal',write:'journal',patterns:'patterns',herbs:'herbs',crystals:'crystals',spells:'spells',practice:'practice'})[nav]||'home';
+ if(v==='read')nav='library';
+ document.body.dataset.sec=({home:'home',new:'tarot',runes:'runes',journal:'journal',write:'journal',patterns:'patterns',herbs:'herbs',crystals:'crystals',spells:'spells',practice:'practice',library:'library'})[nav]||'home';
  [['navHome','home'],['navNew','new'],['navRunes','runes'],['navHerbs','herbs'],['navCrystals','crystals'],['navSpells','spells'],['navPractice','practice'],['navJournal','journal'],['navPatterns','patterns']].forEach(([id,k])=>k===nav?$(id).setAttribute('aria-current','page'):$(id).removeAttribute('aria-current'));
  if(v==='journal')drawJournal();if(v==='patterns')drawPatterns()}
 addEventListener('hashchange',route);
