@@ -186,6 +186,11 @@ export const makePDF = async file => {
         return canvas
     }
     book.pageLabels = await pdf.getPageLabels().catch(() => null)
+    // Grimoire: a page's plain text, for search
+    book.pageText = async i => {
+        const { items } = await (await pdf.getPage(i + 1)).getTextContent()
+        return items.map(x => (x.str ?? '') + (x.hasEOL ? '\n' : '')).join('')
+    }
     book.destroy = () => pdf.destroy()
     return book
 }
