@@ -175,6 +175,17 @@ export const makePDF = async file => {
     }
     book.getTOCFragment = doc => doc.documentElement
     book.getCover = async () => renderPage(await pdf.getPage(1), true)
+    // Grimoire: small page pictures for the page grid, and the book's own page numbers
+    book.getThumb = async (i, width) => {
+        const page = await pdf.getPage(i + 1)
+        const viewport = page.getViewport({ scale: width / page.getViewport({ scale: 1 }).width })
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.round(viewport.width)
+        canvas.height = Math.round(viewport.height)
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise
+        return canvas
+    }
+    book.pageLabels = await pdf.getPageLabels().catch(() => null)
     book.destroy = () => pdf.destroy()
     return book
 }
