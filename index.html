@@ -692,6 +692,11 @@ html.reading,html.reading body{overflow:hidden}
 .rdsz span{flex:1;display:grid;place-items:center;font-size:14px}.rdaa .note{color:inherit;opacity:.8}
 .hread{display:flex;flex-direction:column;gap:8px;margin:-8px 0 24px}
 .hread>small{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hrhd{display:flex;align-items:center;justify-content:space-between;gap:8px}.hrhd small{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.hrhd button{min-height:32px;padding:4px 12px;font-size:14px;border-radius:999px;background:var(--well);color:var(--acc);border:1px solid var(--line)}
+.hrow{position:relative}.hread .hrow>a{padding-right:46px}.hrow .hrx{position:absolute;top:50%;transform:translateY(-50%);right:4px;min-height:0;width:30px;height:30px;padding:0;border-radius:50%;background:none;border:0;color:var(--soft);font-size:17px;line-height:1}
+.hrempty{font-size:14px;color:var(--soft);margin:0;padding:10px 14px;border:1px dashed var(--line);border-radius:14px}
+.hrpick{display:grid;gap:6px;max-height:min(60vh,520px);overflow:auto}.hrpick button{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 10px;min-height:0;background:var(--well);border:1px solid var(--line);border-radius:12px;color:var(--ink);font-weight:400}.hrpick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--well))}.hrpick .srccov{width:28px;height:40px;font-size:15px;flex:none}.hrpick b{display:block;font-weight:600;font-size:15px;line-height:1.2}.hrpick i{display:block;font-size:12.5px;color:var(--soft);font-style:normal}.hrpick em{margin-left:auto;font-style:normal;color:var(--acc);font-size:18px}
 .hread a{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none}
 .hread a:hover{border-color:var(--acc)}
 .hread .srccov{width:34px;height:48px;font-size:18px;flex:none}
@@ -2626,6 +2631,7 @@ SRC.drawOne=id=>{const x=SRC.items.find(s=>s.id===id),back=`<a class="btn ghost"
    <p class="pmeta"><span class="sb ss-${x.status||'done'}">${esc(sstL(x.status||'done',x.media))}</span>${x.status==='done'&&x.fin?`<span>${esc(fmtDate(x.fin))}</span>`:''}${x.fav?'<span class="srcfav">♥ Go-to resource</span>':''}</p>
    ${x.where?`<p class="srcwh"><b>Where I found it:</b> ${esc(x.where)}</p>`:''}
    ${url?`<p style="margin:12px 0 0"><a class="btn ghost sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open link ↗</a></p>`:''}
+   ${hrOK(x)?`<p style="margin:12px 0 0"><button class="ghost sm" type="button" data-hrtog aria-pressed="${!!x.pin}">${x.pin?'✓ On Currently reading':'+ Currently reading'}</button></p>`:''}
    ${bkPanel(x)}
    ${tags.length?`<div class="tags" style="margin-top:12px">${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div></div>
    ${x.notes?`<h3 class="srch3">What I liked</h3><div class="bookbody">${paras(x.notes)}</div>`:'<p class="note" style="margin-top:22px">No notes yet. Tap Edit to write what you liked or found helpful.</p>'}
@@ -2633,7 +2639,7 @@ SRC.drawOne=id=>{const x=SRC.items.find(s=>s.id===id),back=`<a class="btn ghost"
    ${x.quote?`<h3 class="srch3">To remember</h3><div class="bookbody"><blockquote>${paras(x.quote)}</blockquote></div>`:''}
    ${cited.length?`<h3 class="srch3">Cited in my pages</h3><ul class="srccit">${cited.map(p=>`<li><a href="#page/${encodeURIComponent(p.id)}">${esc(p.title||'Untitled page')}</a></li>`).join('')}</ul>`:''}
   </article></div>`;if(SRC.stOpen.has(x.id))stFit()};
-$('srcProf').addEventListener('click',e=>{if(e.target.closest('[data-sedit]')){const x=SRC.items.find(s=>s.id===decodeURIComponent(location.hash.slice(8)));if(x)SRC.openEd(x)}
+$('srcProf').addEventListener('click',e=>{const ht=e.target.closest('[data-hrtog]');if(ht){const id=decodeURIComponent(location.hash.slice(8)),on=ht.getAttribute('aria-pressed')!=='true';hrPin(id,on).then(()=>{SRC.drawOne(id);toast(on?'Pinned to Currently reading on Home.':'Off Currently reading.')});return}if(e.target.closest('[data-sedit]')){const x=SRC.items.find(s=>s.id===decodeURIComponent(location.hash.slice(8)));if(x)SRC.openEd(x)}
  else{const im=e.target.closest('img[data-big]');if(im)openLB(im.src,'')}});
 
 /* study notes: always-on, autosaving */
@@ -2758,7 +2764,6 @@ async function openReader(id){const x=SRC.items.find(s=>s.id===id),R=$('vRead');
   const at=bkAt(x);await view.init({lastLocation:at?.cfi||null,showTextStart:!at});
   if(at&&at.cfi==null&&at.pct!=null)await view.goToFraction(at.pct);
   msg('');bkToc(book);setTimeout(()=>{if(BK.tok===tok&&$('rdToc').hidden&&$('rdAa').hidden)bkChrome(false)},1800);
-  if(x.status==='want'){await SRC.put({...SRC.items.find(s=>s.id===x.id),status:'reading',updated:Date.now()})}
   bkSoft()}
  catch(e){console.error(e);if(BK.tok===tok)msg(`<p>${esc(e.message||'Couldn’t open this book.')}</p><a class="btn ghost" href="#source/${encodeURIComponent(id)}">← Back</a>`)}}
 function bkWire(doc){if(!doc||doc._bk)return;doc._bk=1;bkWireSel(doc);
@@ -2917,7 +2922,7 @@ $('srcSave').addEventListener('click',async()=>{const e=SRC.ed;if(!e)return;cons
  if(!title){toast('Give it a title first.');$('srcT').focus();return}
  const now=Date.now(),old=e.id?SRC.items.find(x=>x.id===e.id):null;
  const x={...e,title,type:'source',media:e.media||'other',status:e.status||'done',rating:e.rating||0,link:String(e.link||'').trim(),year:String(e.year||'').trim().slice(0,12)};
- if(old){if(old.ebook)x.ebook=old.ebook;else delete x.ebook;if(old.ebookAt)x.ebookAt=old.ebookAt}
+ if(old){if(old.ebook)x.ebook=old.ebook;else delete x.ebook;if(old.ebookAt)x.ebookAt=old.ebookAt;if(old.pin)x.pin=old.pin;else delete x.pin}
  if(x.status!=='done')x.fin='';x.id=e.id||'src-'+uid();x.created=e.created||now;x.updated=now;
  await SRC.put(x);
  const keep=new Set([x.cover].filter(Boolean)),gone=[...SRC.nw,...(old?.cover?[old.cover]:[])].filter(id=>!keep.has(id));if(gone.length)dropPhotos(gone);
@@ -3580,8 +3585,16 @@ $('pad').addEventListener('input',()=>{PAD.dirty=true;$('padSt').textContent='';
 $('pad').addEventListener('blur',()=>{if(PAD.dirty)PAD.save()});
 addEventListener('pagehide',()=>{if(PAD.dirty)PAD.save()});
 $('padClr').onclick=()=>{const old=$('pad').value;$('pad').value='';PAD.dirty=true;PAD.save();PAD.show();toast('Scratch pad cleared.',()=>{$('pad').value=old;PAD.dirty=true;PAD.save();PAD.show()})};
-function drawHRead(){const li=$('hLibI');if(li){const n=SRC.items.length,ne=SRC.items.filter(x=>x.ebook).length;li.textContent=n?`${n} ${n===1?'source':'sources'}${ne?` · ${ne} on your bookshelf`:''}`:'Your books, sources and bookshelf'}const el=$('hRead');if(!el)return;const L=SRC.items.filter(x=>x.status==='reading'&&!/podcast|teacher/.test(x.media||'')).sort((a,b)=>(b.updated||b.created||0)-(a.updated||a.created||0));
- el.hidden=!L.length;el.innerHTML=L.length?`<small>Currently ${L.every(x=>x.media==='audiobook')?'listening to':'reading'}</small>`+L.map(x=>`<a href="#${x.ebook&&bkOK()?'read':'source'}/${encodeURIComponent(x.id)}"><span class="srccov">${srcCov(x)}</span><span><b>${esc(x.title||'Untitled')}</b>${x.creator?`<i>${esc(x.creator)}</i>`:''}</span><span class="go" aria-hidden="true">${x.ebook&&bkOK()?'📖 '+(bkPctOf(x)??0)+'%':'→'}</span></a>`).join(''):''}
+function drawHRead(){const li=$('hLibI');if(li){const n=SRC.items.length,ne=SRC.items.filter(x=>x.ebook).length;li.textContent=n?`${n} ${n===1?'source':'sources'}${ne?` · ${ne} on your bookshelf`:''}`:'Your books, sources and bookshelf'}const el=$('hRead');if(!el)return;const B=SRC.items.filter(hrOK),L=B.filter(x=>x.pin).sort((a,b)=>(b.updated||b.created||0)-(a.updated||a.created||0));
+ el.hidden=!B.length;el.innerHTML=`<div class="hrhd"><small>Currently ${L.length&&L.every(x=>x.media==='audiobook')?'listening to':'reading'}</small><button type="button" data-hradd aria-label="Add a book to Currently reading">+ Add</button></div>`+(L.length?L.map(x=>`<div class="hrow"><a href="#${x.ebook&&bkOK()?'read':'source'}/${encodeURIComponent(x.id)}"><span class="srccov">${srcCov(x)}</span><span><b>${esc(x.title||'Untitled')}</b>${x.creator?`<i>${esc(x.creator)}</i>`:''}</span><span class="go" aria-hidden="true">${x.ebook&&bkOK()?'📖 '+(bkPctOf(x)??0)+'%':'→'}</span></a><button class="hrx" type="button" data-hrx="${esc(x.id)}" aria-label="Take ${esc(x.title||'this')} off Currently reading">×</button></div>`).join(''):'<p class="hrempty">Tap + Add to pin the book you’re working through.</p>')}
+const hrOK=x=>!/podcast|teacher/.test(x.media||'');
+async function hrPin(id,on){const x=SRC.items.find(s=>s.id===id);if(!x)return;const y={...x,updated:Date.now()};if(on){y.pin=Date.now();if(y.status==='want'||y.status==='done'&&!y.fin)y.status='reading'}else delete y.pin;await SRC.put(y);drawHRead()}
+function hrPick(){const L=SRC.items.filter(hrOK).sort((a,b)=>!!b.pin-!!a.pin||(b.status==='reading')-(a.status==='reading')||!!b.ebook-!!a.ebook||String(a.title||'').localeCompare(b.title||''));
+ const row=x=>`<button type="button" data-hrp="${esc(x.id)}" aria-pressed="${!!x.pin}" data-q="${esc((x.title+' '+(x.creator||'')).toLowerCase())}"><span class="srccov">${srcCov(x)}</span><span><b>${esc(x.title||'Untitled')}</b>${x.creator?`<i>${esc(x.creator)}</i>`:''}</span><em aria-hidden="true">${x.pin?'✓':x.ebook?'📖':''}</em></button>`;
+ prDlg(`<h2>Currently reading</h2><p class="note" style="margin:0">Pick the book you’re working through. Tap again to take it off.</p><input id="hrQ" type="search" placeholder="Search your library" aria-label="Search your library"><div class="hrpick" id="hrL">${L.map(row).join('')}</div><div class="row" style="justify-content:flex-end"><button class="pri" type="button" data-close>Done</button></div>`);
+ $('hrQ').oninput=e=>{const q=e.target.value.trim().toLowerCase();for(const b of $('hrL').children)b.hidden=!!q&&!b.dataset.q.includes(q)};
+ $('hrL').onclick=async e=>{const b=e.target.closest('[data-hrp]');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.querySelector('em').textContent=on?'✓':'';await hrPin(b.dataset.hrp,on)}}
+$('hRead').addEventListener('click',e=>{if(e.target.closest('[data-hradd]'))hrPick();const x=e.target.closest('[data-hrx]');if(x){const id=x.dataset.hrx,t=SRC.items.find(s=>s.id===id)?.title;hrPin(id,false).then(()=>toast(`Took ${t||'it'} off Currently reading.`,()=>hrPin(id,true)))}});
 const WIDK='grimoire-widget-sent';
 function widPull(){const d=today(),day=R.filter(r=>r.date===d),late=(a,b)=>(b.time||'').localeCompare(a.time||'')||(b.created||0)-(a.created||0);
  const rds=day.filter(r=>!isNote(r)&&!isRune(r)&&!isCast(r)&&(r.cards||[]).length).sort(late),rd=rds.find(r=>/daily/i.test(r.tags||''))||rds[0];
