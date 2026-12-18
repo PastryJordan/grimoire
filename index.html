@@ -3778,7 +3778,7 @@ function route(){const h=location.hash.slice(1)||'home';let v=h,arg='';
  $('vNew').hidden=v!=='new';$('vRunes').hidden=v!=='runes';if(v==='runes')fillRunes();$('vJournal').hidden=v!=='journal';$('vPatterns').hidden=v!=='patterns';$('vNote').hidden=v!=='write';
  let nav={write:'journal'}[v]||v;
  for(const o of IDX){const c=o.c,P=c.P;$('v_'+P).hidden=v!==c.key;$('v_'+P+'1').hidden=v!==c.one;$('v_'+P+'E').hidden=v!==c.one+'-edit';
-  if(v===c.key)o.draw();if(v===c.one){o.drawOne(arg);scrollTo(0,0)}if(v===c.one+'-edit')o.fill();if([c.one,c.one+'-edit'].includes(v))nav=c.key}
+  if(v===c.key){o.draw();if(![c.key,c.one,c.one+'-edit','read'].includes(route.last))scrollTo(0,0)}if(v===c.one){o.drawOne(arg);scrollTo(0,0)}if(v===c.one+'-edit')o.fill();if([c.one,c.one+'-edit'].includes(v))nav=c.key}
  if(nav==='sigils')nav='spells';
  if(v==='write')fillNote();
  $('vCal').hidden=v!=='calendar';if(v==='calendar'){drawCal();nav='home'}
@@ -3786,7 +3786,7 @@ function route(){const h=location.hash.slice(1)||'home';let v=h,arg='';
  if(v==='read')nav='library';
  document.body.dataset.sec=({home:'home',new:'tarot',runes:'runes',journal:'journal',write:'journal',patterns:'patterns',herbs:'herbs',crystals:'crystals',spells:'spells',practice:'practice',library:'library'})[nav]||'home';
  [['navHome','home'],['navNew','new'],['navRunes','runes'],['navHerbs','herbs'],['navCrystals','crystals'],['navSpells','spells'],['navPractice','practice'],['navJournal','journal'],['navPatterns','patterns']].forEach(([id,k])=>k===nav?$(id).setAttribute('aria-current','page'):$(id).removeAttribute('aria-current'));
- if(v==='journal')drawJournal();if(v==='patterns')drawPatterns()}
+ if(v==='journal')drawJournal();if(v==='patterns')drawPatterns();route.last=v}
 addEventListener('hashchange',route);
 
 const seedAll=()=>{conn='local';for(const o of IDX){o.seedLocal();o.draw()}drawHome()};
