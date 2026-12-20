@@ -636,11 +636,11 @@ a.hero:hover,a.hero:focus-visible{border-color:var(--acc);transform:translateY(-
 .rcbtn:hover{filter:brightness(1.12)}
 #pPast{align-self:center;max-width:100%}
 .prange{margin:0 0 16px}
-.hrit{display:flex;align-items:center;gap:16px;margin:-8px 0 24px;padding:14px 18px;border-radius:22px;text-decoration:none;color:#2a1838;background:linear-gradient(135deg,#e3d4ef,#cdb9e0);border:1px solid #f1e8f8;box-shadow:0 10px 30px -14px #000;transition:transform .15s}
-.hrit:hover,.hrit:focus-visible{transform:translateY(-2px)}
-.hritc{display:flex;gap:6px;--cw:38px;flex:none}.hritc .cf,.hritc .cb{width:38px;box-shadow:0 2px 6px -2px #0006}.hritc .cb{aspect-ratio:300/527;display:grid;place-items:center;border-radius:8px;background:#b9a3cf;border:0}.hritc .cb svg{width:20px}
-.hrits{flex:none;display:grid;place-items:center}.hrits .stone{--sw:34px}.hrits .stone.empty{background:#bba6d0;color:#6b4a8c;box-shadow:none;font-size:15px}
-.hritt{min-width:0;flex:1}.hritt b{display:block;font:22px Marcellus,serif;font-weight:400;color:#2a1838}.hritt i{display:block;font-style:normal;font-size:13px;color:#5b4270;margin-top:2px}.hrit .go{color:#6b4a8c;font-size:20px;flex:none}
+.hrit{display:flex;align-items:center;gap:16px;margin:-8px 0 24px;padding:14px 18px;border-radius:22px;text-decoration:none;color:var(--ink);background:linear-gradient(120deg,rgba(185,160,220,.16),rgba(185,160,220,.04) 65%),var(--panel);border:1px solid #4a4058;box-shadow:0 10px 30px -18px #000;transition:transform .15s,border-color .15s}
+.hrit:hover,.hrit:focus-visible{transform:translateY(-2px);border-color:#9c86bd}
+.hritc{display:flex;gap:6px;--cw:38px;flex:none}.hritc .cf,.hritc .cb{width:38px;box-shadow:0 2px 6px -2px #0006}.hritc .cb{aspect-ratio:300/527;display:grid;place-items:center;border-radius:8px;background:#3a3047;border:1px solid #574b68}.hritc .cb svg{width:20px}
+.hrits{flex:none;display:grid;place-items:center}.hrits .stone{--sw:34px}.hrits .stone.empty{background:#3a3047;color:#b9a3d8;box-shadow:none;font-size:15px;border:1px dashed #6a5c80}
+.hritt{min-width:0;flex:1}.hritt b{display:block;font:22px Marcellus,serif;font-weight:400;color:#ecdff8}.hritt i{display:block;font-style:normal;font-size:13px;color:var(--soft);margin-top:2px}.hrit .go{color:#b9a3d8;font-size:20px;flex:none}
 @media(max-width:420px){.hritc{--cw:32px}.hritc .cf,.hritc .cb{width:32px}.hrit{gap:12px;padding:12px 14px}.hritt b{font-size:20px}}
 .ritwrap{max-width:1100px;margin:0 auto}
 .rithd h2{font:34px Marcellus,serif;margin:0}.rithd p{margin:4px 0 0;color:var(--soft)}
@@ -832,8 +832,8 @@ body.medon{overflow:hidden}
     <div class="hgrow"><p id="hHi" class="hi"></p><h2 id="hPhase"></h2><p id="hSub" class="hsub"></p><p class="hnext" id="hNext"></p></div>
     <span class="hcal">Moon calendar <span aria-hidden="true">→</span></span>
   </a>
-  <div class="hread" id="hRead" role="navigation" aria-label="Currently reading" hidden></div>
   <a class="hrit" id="hRit" href="#ritual" aria-label="Daily ritual"></a>
+  <div class="hread" id="hRead" role="navigation" aria-label="Currently reading" hidden></div>
   <button type="button" class="recapcta" id="hRecap" hidden></button>
   <div class="bknag" id="hBk" hidden><span aria-hidden="true">🗝️</span><div><b id="hBkT"></b><small id="hBkS"></small></div><button type="button" class="pri sm" id="hBkGo">Back up now</button><button type="button" class="ghost sm" id="hBkL">Later</button></div>
   <section class="pad" aria-labelledby="padH">
