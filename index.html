@@ -23,6 +23,7 @@
 [data-sec=spells]{--icon:#a8461d;--bg:#200f0a;--cloth:#2f1810;--cloth2:#42221a;--panel:#3a1d14;--line:#6b3a28;--soft:#e0c6b8;--well:#170a06;--hov:#48261a;--hero:#55301f}
 [data-sec=practice]{--icon:#1d7a72;--bg:#0a1918;--cloth:#112624;--cloth2:#183633;--panel:#15302d;--line:#2f5551;--soft:#bcd7d3;--well:#071110;--hov:#1c3d39;--hero:#21504a}
 [data-sec=library]{--icon:#7a3566;--bg:#1e0f1a;--cloth:#2c1627;--cloth2:#3c1f35;--panel:#351b2f;--line:#5e3654;--soft:#dcc3d4;--well:#14090f;--hov:#432540;--hero:#4d2a47}
+[data-sec=ritual]{--icon:#6b4a8c;--bg:#150f21;--cloth:#211832;--cloth2:#2f2348;--panel:#2a1f3f;--line:#4f3f6f;--soft:#d8cdea;--well:#0d0916;--hov:#35284f;--hero:#3d2e5c}
 [data-sec=patterns]{--icon:#8a5e14;--bg:#1d160c;--cloth:#2a2012;--cloth2:#3a2c18;--panel:#342817;--line:#5f4b2d;--soft:#ddcdb2;--well:#150f07;--hov:#40311f;--hero:#4b3920}
 body{transition:background-color .35s}
 .tile{background:var(--panel)}
@@ -635,8 +636,18 @@ a.hero:hover,a.hero:focus-visible{border-color:var(--acc);transform:translateY(-
 .rcbtn:hover{filter:brightness(1.12)}
 #pPast{align-self:center;max-width:100%}
 .prange{margin:0 0 16px}
-.hwid{display:flex;align-items:center;gap:12px;margin:-8px 0 24px;padding:10px 14px;border-radius:14px;border:1px dashed var(--line)}
-.hwidt{flex:1;font-size:14px;color:var(--soft);min-width:0}
+.hrit{display:flex;align-items:center;gap:16px;margin:-8px 0 24px;padding:14px 18px;border-radius:22px;text-decoration:none;color:#2a1838;background:linear-gradient(135deg,#e3d4ef,#cdb9e0);border:1px solid #f1e8f8;box-shadow:0 10px 30px -14px #000;transition:transform .15s}
+.hrit:hover,.hrit:focus-visible{transform:translateY(-2px)}
+.hritc{display:flex;gap:6px;--cw:38px;flex:none}.hritc .cf,.hritc .cb{width:38px;box-shadow:0 2px 6px -2px #0006}.hritc .cb{aspect-ratio:300/527;display:grid;place-items:center;border-radius:8px;background:#b9a3cf;border:0}.hritc .cb svg{width:20px}
+.hrits{flex:none;display:grid;place-items:center}.hrits .stone{--sw:34px}.hrits .stone.empty{background:#bba6d0;color:#6b4a8c;box-shadow:none;font-size:15px}
+.hritt{min-width:0;flex:1}.hritt b{display:block;font:22px Marcellus,serif;font-weight:400;color:#2a1838}.hritt i{display:block;font-style:normal;font-size:13px;color:#5b4270;margin-top:2px}.hrit .go{color:#6b4a8c;font-size:20px;flex:none}
+@media(max-width:420px){.hritc{--cw:32px}.hritc .cf,.hritc .cb{width:32px}.hrit{gap:12px;padding:12px 14px}.hritt b{font-size:20px}}
+.ritwrap{max-width:1100px;margin:0 auto}
+.rithd h2{font:34px Marcellus,serif;margin:0}.rithd p{margin:4px 0 0;color:var(--soft)}
+.ritbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:18px 0}.ritbar .chips button{min-height:40px}.ritbar label{flex:1 1 260px}
+.ritsec{font:22px Marcellus,serif;font-weight:400;margin:26px 0 10px;display:flex;align-items:center;gap:10px}.ritsec small{font:14px system-ui;color:var(--soft)}
+#ritRunes .desk,#ritTarot .desk{margin-top:0}
+.ritgo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 6px}
 /* bookshelf + reader */
 .bkshelf{margin:0 0 18px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--well)}
 .bkhd{display:flex;align-items:center;justify-content:space-between;gap:10px}.bkhd h3{margin:0;font-size:17px}.bkhd h3 small{font-weight:400;color:var(--soft);font-size:13px;margin-left:6px}
@@ -822,7 +833,7 @@ body.medon{overflow:hidden}
     <span class="hcal">Moon calendar <span aria-hidden="true">→</span></span>
   </a>
   <div class="hread" id="hRead" role="navigation" aria-label="Currently reading" hidden></div>
-  <div class="hwid" id="hWid" hidden><span class="hwidt" id="hWidT"></span><button type="button" class="ghost sm" id="hWidGo">📲 Send to widget</button></div>
+  <a class="hrit" id="hRit" href="#ritual" aria-label="Daily ritual"></a>
   <button type="button" class="recapcta" id="hRecap" hidden></button>
   <div class="bknag" id="hBk" hidden><span aria-hidden="true">🗝️</span><div><b id="hBkT"></b><small id="hBkS"></small></div><button type="button" class="pri sm" id="hBkGo">Back up now</button><button type="button" class="ghost sm" id="hBkL">Later</button></div>
   <section class="pad" aria-labelledby="padH">
@@ -899,6 +910,26 @@ body.medon{overflow:hidden}
     </div>
   </div>
 </section>
+
+<section id="vRit" hidden><div class="ritwrap">
+  <header class="rithd"><h2>Daily ritual</h2><p id="ritSub"></p></header>
+  <div class="ritbar">
+    <div><span class="lab">Cards</span><div class="chips" id="ritSp" role="group" aria-label="How many cards"><button type="button" data-sp="one">1 card</button><button type="button" data-sp="rr">2 · Retain &amp; Release</button><button type="button" data-sp="mbs">3 · Mind, Body, Spirit</button></div></div>
+    <label>Intention for today<input id="ritQ" placeholder="What do I want to carry into today?"></label>
+  </div>
+  <div class="ritgo"><button class="pri" id="ritBegin">Begin: breathe, deal, draw</button><span class="note" id="ritHint"></span></div>
+  <h3 class="ritsec">Cards <small id="ritSpN"></small></h3><div id="ritTarot"></div>
+  <h3 class="ritsec">Rune</h3><div id="ritRunes"></div>
+  <div class="after">
+    <label>Reflection<textarea id="ritNotes" placeholder="How the cards and the rune talk to each other, and what you'll carry into today"></textarea></label>
+    <div class="side">
+      <label>Tags<input id="ritTags" placeholder="daily, work, full moon"></label>
+      <div class="row"><button class="pri" id="ritSave">Save ritual</button><button class="ghost" id="ritReset">Start over</button></div>
+      <div class="note" id="ritEd" hidden>Editing a saved ritual.</div>
+      <p class="note" style="margin:0">Saving logs one journal entry and updates your phone widget.</p>
+    </div>
+  </div>
+</div></section>
 
 <section id="vRunes" hidden>
   <div class="meta">
@@ -1456,7 +1487,8 @@ const hot=window.claude?.hot;
 let cur=hot?.data?.cur||ls.get(DK,null)||blank();
 R=ls.get(LK,[]);
 hot?.snapshot?.(()=>({cur}));
-const draft=()=>ls.set(DK,cur);
+const DR={on:false,stash:null,T:'grimoire-ritual-tarot',U:'grimoire-ritual-rune'};
+const draft=()=>ls.set(DR.on?DR.T:DK,cur);
 
 /* ---------- composer ---------- */
 $('fSpread').innerHTML=Object.entries(SP).map(([k,v])=>`<option value="${k}">${esc(v.n)} (${v.p.length})</option>`).join('');
@@ -1527,7 +1559,7 @@ function drawList(){
  $('pkList').innerHTML=ORDER.filter(n=>(suitF==='all'||DECK[n].s===suitF)&&(!q||n.toLowerCase().includes(q))).map(n=>
   `<button type="button" class="s-${DECK[n].s}" data-c="${esc(n)}" aria-pressed="${t.card===n}"${used.has(n)?' disabled title="Already in this spread"':''}>${esc(n)}</button>`).join('')||'<span class="note">No cards match.</span>';
 }
-const upd=()=>{draft();drawTable();drawPicker()};
+const upd=()=>{draft();drawTable();drawPicker();if(DR.on)drGo()};
 
 $('table').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b)return;const cc=e.target.closest('[data-ci]');
  sel=+b.dataset.i;ci=cc?+cc.dataset.ci:-1;
@@ -1621,7 +1653,7 @@ function drawJournal(){
  const q=$('jQ').value.trim().toLowerCase(),f=$('jF').value,mf=$('jM').value,ty=$('jT').value,wr=whenRange();
  $('jRange').hidden=$('jW').value!=='custom';
  const list=[...R].sort((a,b)=>tkey(b).localeCompare(tkey(a))||(b.created||0)-(a.created||0)).filter(r=>{
-  if(ty==='note'&&!isNote(r))return false;if(ty==='runes'&&!isRune(r))return false;if(ty==='cast'&&!isCast(r))return false;if(ty==='tarot'&&(isNote(r)||isRune(r)||isCast(r)))return false;
+  if(ty==='note'&&!isNote(r))return false;if(ty==='runes'&&!isRune(r)&&!r.ritual)return false;if(ty==='cast'&&!isCast(r))return false;if(ty==='tarot'&&(isNote(r)||isRune(r)||isCast(r)))return false;
   if(wr&&!(r.date>=wr[0]&&r.date<=wr[1]))return false;
   if(f&&!(r.cards||[]).some(c=>[c,...(c.cl||[])].some(x=>DECK[x.card]?.s===f)))return false;
   if(mf!==''&&moon(r.date,timeOf(r))?.i!==+mf)return false;
@@ -1657,17 +1689,18 @@ function drawJournal(){
    ${o?runeHTML(r):''}</article>`}
   const cs=r.cards.filter(c=>c.card);
   return `<article class="entry"><button type="button" data-o="${esc(r.id)}" aria-expanded="${o}">
-   <div class="fan">${cs.slice(0,5).map(c=>face(c.card,c.rev)).join('')}</div>
-   <div><div class="ed"><span class="kind">Tarot</span>${esc(fmtDate(r.date))} · ${esc(fmtTime(timeOf(r)))} · ${esc(SP[r.spread]?.n||'Spread')} · ${moonTag(r.date,timeOf(r))}</div>
-   <div class="et">${esc(r.q||cs.map(c=>c.card).join(', '))}</div>
+   <div class="fan">${cs.slice(0,5).map(c=>face(c.card,c.rev)).join('')}${r.ritual?(r.runes||[]).filter(x=>x.rune).slice(0,1).map(x=>stone(x.rune,false,'sm')).join(''):''}</div>
+   <div><div class="ed"><span class="kind">${r.ritual?'Ritual':'Tarot'}</span>${esc(fmtDate(r.date))} · ${esc(fmtTime(timeOf(r)))} · ${esc(r.ritual?'Daily ritual':SP[r.spread]?.n||'Spread')} · ${moonTag(r.date,timeOf(r))}</div>
+   <div class="et">${esc(r.q||[...cs.map(c=>c.card),...(r.ritual?(r.runes||[]).map(x=>x.rune).filter(Boolean):[])].join(', '))}</div>
    ${r.notes&&!o?`<div class="ex">${esc(r.notes)}</div>`:''}</div></button>
    ${o?openHTML(r):''}</article>`}).join('');
 }
 const tagsHTML=t=>t?`<div class="tags">${t.split(',').map(x=>x.trim()).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'';
 const actions=r=>`<div class="row" style="margin-top:16px"><button class="sm" data-e="${esc(r.id)}">Edit</button><button class="sm ghost" data-x="${esc(r.id)}">Export</button><button class="sm ghost" data-c="${esc(r.id)}">Copy as text</button><button class="sm ghost" data-pr="${esc(r.id)}">Send to My Practice</button><button class="sm ghost" data-d="${esc(r.id)}">Delete</button></div>`;
+const runeCards=r=>`<div class="cards">${(r.runes||[]).filter(x=>!r.ritual||x.rune).map((x,i)=>{const k=RUNE[x.rune];return `<div class="c">${stone(x.rune)}
+  <div><div class="ed">${i+1}. ${esc(x.pos)}</div><b>${esc(x.rune||'No rune')}</b>${k?`<div class="ed">${esc(k.k)}</div>`:''}${x.note?`<p>${esc(x.note)}</p>`:''}</div></div>`}).join('')}</div>`;
 function runeHTML(r){
- return `<div class="open"><div class="cards">${(r.runes||[]).map((x,i)=>{const k=RUNE[x.rune];return `<div class="c">${stone(x.rune)}
-  <div><div class="ed">${i+1}. ${esc(x.pos)}</div><b>${esc(x.rune||'No rune')}</b>${k?`<div class="ed">${esc(k.k)}</div>`:''}${x.note?`<p>${esc(x.note)}</p>`:''}</div></div>`}).join('')}</div>
+ return `<div class="open">${runeCards(r)}
   ${r.notes?`<h4>Interpretation</h4><p class="txt">${esc(r.notes)}</p>`:''}
   ${r.look?`<h4>Looking back</h4><p class="txt">${esc(r.look)}</p>`:''}
   ${tagsHTML(r.tags)}${actions(r)}</div>`;
@@ -1687,6 +1720,7 @@ function openHTML(r){
   <div><div class="ed">${i+1}. ${esc(c.pos)}</div><b>${esc(c.card||'No card')}${c.rev?' · reversed':''}</b>
   ${k?`<div class="ed">${esc(c.rev?k.r:k.u)}</div>`:''}${c.note?`<p>${esc(c.note)}</p>`:''}
   ${(c.cl||[]).filter(x=>x.card).map(x=>{const kk=DECK[x.card];return `<div class="clj">${face(x.card,x.rev)}<div><div class="ed">Clarifier</div><b>${esc(x.card)}${x.rev?' · reversed':''}</b>${kk?`<div class="ed">${esc(x.rev?kk.r:kk.u)}</div>`:''}${x.note?`<p>${esc(x.note)}</p>`:''}</div></div>`}).join('')}</div></div>`}).join('')}</div>
+  ${r.ritual&&(r.runes||[]).some(x=>x.rune)?`<h4>Rune</h4>${runeCards(r)}`:''}
   ${r.notes?`<h4>Interpretation</h4><p class="txt">${esc(r.notes)}</p>`:''}
   ${(r.photos||[]).length?`<div class="phs">${r.photos.map(id=>`<div class="ph"><img src="${esc(photoURL(id))}" alt="Photo of the spread" loading="lazy" data-big="1"></div>`).join('')}</div>`:''}
   ${r.look?`<h4>Looking back</h4><p class="txt">${esc(r.look)}</p>`:''}
@@ -1695,14 +1729,14 @@ function openHTML(r){
 const asText=r=>isCast(r)?[`${fmtDate(r.date)} ${fmtTime(timeOf(r))} — Spell cast: ${r.spellName||''}`,r.goal&&'Goal: '+r.goal,'',r.text,`\nResults (${OUT[r.outcome||'waiting']})${r.resDate?' '+fmtDate(r.resDate):''}: ${r.results||'—'}`,r.tags&&'\nTags: '+r.tags].filter(x=>x!=null&&x!==false).join('\n')
  :isRune(r)?[`${fmtDate(r.date)} ${fmtTime(timeOf(r))} — ${CAST[r.cast]||'Rune pull'}`,r.q&&'Q: '+r.q,'',...(r.runes||[]).map((x,i)=>`${i+1}. ${x.pos}: ${x.rune||'—'}${x.note?'\n   '+x.note:''}`),r.notes&&'\n'+r.notes,r.look&&'\nLooking back: '+r.look,r.tags&&'\nTags: '+r.tags].filter(x=>x!=null&&x!==false).join('\n')
  :isNote(r)?[`${fmtDate(r.date)} ${fmtTime(timeOf(r))} — Journal entry`,r.title,'',r.text,r.tags&&'\nTags: '+r.tags].filter(x=>x!=null&&x!==false).join('\n')
- :[`${fmtDate(r.date)} ${fmtTime(timeOf(r))} — ${SP[r.spread]?.n||''}`,r.q&&'Q: '+r.q,'',...r.cards.map((c,i)=>`${i+1}. ${c.pos}: ${c.card||'—'}${c.rev?' (reversed)':''}${c.note?'\n   '+c.note:''}${(c.cl||[]).filter(x=>x.card).map(x=>`\n   + Clarifier: ${x.card}${x.rev?' (reversed)':''}${x.note?' — '+x.note:''}`).join('')}`),r.notes&&'\n'+r.notes,r.look&&'\nLooking back: '+r.look].filter(x=>x!=null&&x!==false).join('\n');
+ :[`${fmtDate(r.date)} ${fmtTime(timeOf(r))} — ${SP[r.spread]?.n||''}`,r.q&&'Q: '+r.q,'',...r.cards.map((c,i)=>`${i+1}. ${c.pos}: ${c.card||'—'}${c.rev?' (reversed)':''}${c.note?'\n   '+c.note:''}${(c.cl||[]).filter(x=>x.card).map(x=>`\n   + Clarifier: ${x.card}${x.rev?' (reversed)':''}${x.note?' — '+x.note:''}`).join('')}`),...(r.ritual?(r.runes||[]).filter(x=>x.rune).map(x=>`Rune · ${x.pos}: ${x.rune}${x.note?'\n   '+x.note:''}`):[]),r.notes&&'\n'+r.notes,r.look&&'\nLooking back: '+r.look].filter(x=>x!=null&&x!==false).join('\n');
 $('jList').addEventListener('click',async e=>{
  const im=e.target.closest('img[data-big]');if(im){openLB(im.src,'');return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset,r=R.find(x=>x.id===(d.o||d.e||d.c||d.d||d.x||d.pr));
  if(d.x&&r){openExport(r);return}
  if(d.pr&&r){prFromEntry(r);return}
  if(d.o){openId=openId===d.o?null:d.o;drawJournal()}
- else if(d.e&&r){if(isNote(r)){openNote(r);return}if(isCast(r)){openCast(r);return}if(isRune(r)){openRunes(r);return}cur=JSON.parse(JSON.stringify(r));sel=0;ci=-1;draft();fillForm();location.hash='new';scrollTo(0,0)}
+ else if(d.e&&r){if(isNote(r)){openNote(r);return}if(isCast(r)){openCast(r);return}if(isRune(r)){openRunes(r);return}if(r.ritual){drOpen(r);return}cur=JSON.parse(JSON.stringify(r));sel=0;ci=-1;draft();fillForm();location.hash='new';scrollTo(0,0)}
  else if(d.c&&r){try{await navigator.clipboard.writeText(asText(r));toast('Copied.')}catch{toast('Copy was blocked here.')}}
  else if(d.d&&r){await del(r.id);let undone=false;
   toast(isNote(r)||isCast(r)?'Entry deleted.':'Reading deleted.',()=>{undone=true;put(r)});
@@ -2036,7 +2070,7 @@ const daySabbat=d=>sabbats(+d.slice(0,4)).find(x=>x.d===d);
 const KC={tarot:'var(--c-tarot)',runes:'var(--c-runes)',note:'var(--c-note)',cast:'var(--c-cast)'};
 const kindOf=r=>isCast(r)?'cast':isNote(r)?'note':isRune(r)?'runes':'tarot';
 const tmOf=t=>new Date(t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
-const entryLabel=r=>isCast(r)?'Spell: '+(r.spellName||'Spell'):isNote(r)?(r.title||(r.text||'').trim().split('\n')[0].slice(0,60)||'Journal entry'):isRune(r)?'Runes: '+((r.runes||[]).map(x=>x.rune).filter(Boolean).join(', ')||'Rune pull'):(r.q||SP[r.spread]?.n||'Tarot reading');
+const entryLabel=r=>isCast(r)?'Spell: '+(r.spellName||'Spell'):isNote(r)?(r.title||(r.text||'').trim().split('\n')[0].slice(0,60)||'Journal entry'):isRune(r)?'Runes: '+((r.runes||[]).map(x=>x.rune).filter(Boolean).join(', ')||'Rune pull'):r.ritual?'Daily ritual'+(r.q?': '+r.q:''):(r.q||SP[r.spread]?.n||'Tarot reading');
 function upcoming(n){const now=Date.now(),y=new Date().getFullYear();
  const ph=[...phasesAround(y),...phasesAround(y+1)].filter(x=>x.t>now).filter((x,i,a)=>a.findIndex(z=>z.t===x.t)===i).slice(0,n);
  const sb=[...sabbats(y),...sabbats(y+1)].filter(x=>x.d>=today()).slice(0,1);return {ph,sb}}
@@ -2108,7 +2142,7 @@ function drawPatterns(){
  $('pSuit').innerHTML=sc.map(([s,v])=>bar(SN[s],v,sm,s)).join('');
  $('pRev').innerHTML=bar('Upright',n-rev,Math.max(1,n))+bar('Reversed',rev,Math.max(1,n));
  const mc=PH.map((p,i)=>RA.filter(r=>moon(r.date,timeOf(r))?.i===i).length),mm=Math.max(1,...mc);
- const rr=RA.filter(isRune).flatMap(r=>(r.runes||[]).filter(x=>RUNE[x.rune])),rcnt={};rr.forEach(x=>rcnt[x.rune]=(rcnt[x.rune]||0)+1);
+ const rr=RA.filter(r=>isRune(r)||r.ritual).flatMap(r=>(r.runes||[]).filter(x=>RUNE[x.rune])),rcnt={};rr.forEach(x=>rcnt[x.rune]=(rcnt[x.rune]||0)+1);
  const rtop=Object.entries(rcnt).sort((a,b)=>b[1]-a[1]).slice(0,10),rmx=rtop[0]?.[1]||1;
  $('pRune').innerHTML=rtop.length?rtop.map(([n,v])=>bar(n,v,rmx,'',`<span class="mo"><span class="stone sm" style="--sw:20px">${runeSvg(n)}</span>${n}</span>`)).join(''):'<p class="note" style="font-size:16px">Save a few rune pulls and your regulars will show up here.</p>';
  const ac=[0,1,2].map(a=>rr.filter(x=>RUNE[x.rune].aett===a).length),am=Math.max(1,...ac);
@@ -2135,7 +2169,7 @@ const CAST={one:'Single rune',custom:'Custom pull'};
 const blankRune=(cast='one')=>({id:null,type:'runes',date:today(),time:hm(new Date()),q:'',cast,runes:[{pos:cast==='one'?'Rune of the day':'Rune 1',rune:'',note:''}],notes:'',tags:'',look:'',cards:[]});
 let rc=ls.get(RK,null)||blankRune(),rsel=0;
 const rdealt=new Set(),rflip=new Set();
-const rdraft=()=>ls.set(RK,rc);
+const rdraft=()=>ls.set(DR.on?DR.U:RK,rc);
 function fillRunes(){
  if(!rc.id&&!rc._dt){rc.date=today();rc.time=hm(new Date())}else if(!rc.time)rc.time=timeOf(rc)||hm(new Date());
  $('rDate').value=rc.date;$('rTime').value=rc.time;$('rCast').value=rc.cast;$('rQ').value=rc.q||'';
@@ -2167,7 +2201,7 @@ function drawRPk(){
   :'<span class="k">No rune here yet. Draw one from the bag, or pick the one you pulled from the list above.</span>';
  $('rpDel').disabled=rc.runes.length<2;
 }
-const rupd=()=>{rdraft();drawRBoard();drawRPk()};
+const rupd=()=>{rdraft();drawRBoard();drawRPk();if(DR.on)drGo()};
 const rReveal=i=>{const x=rc.runes[i];if(!x||!x.hid)return false;x.hid=false;rflip.add(i);return true};
 function rDrawOne(){
  let i=rc.runes.findIndex(x=>!x.rune);
@@ -2176,7 +2210,7 @@ function rDrawOne(){
  if(!pool.length){toast('The bag is empty.');return}
  rc.runes[i].rune=shuffle(pool)[0];rc.runes[i].hid=true;rdealt.add(i);rsel=i;rupd()}
 $('rDraw').addEventListener('click',()=>{
- if(rc.runes.some(x=>x.rune))rDrawOne();else ritual('runes',rc.q,()=>{rDrawOne();$('rDraw').focus()})});
+ if(rc.runes.some(x=>x.rune)||DR.on&&usedCards().length)rDrawOne();else ritual('runes',rc.q,()=>{rDrawOne();$('rDraw').focus()})});
 $('rAdd').addEventListener('click',()=>{rc.runes.push({pos:'Rune '+(rc.runes.length+1),rune:'',note:''});rsel=rc.runes.length-1;rupd()});
 $('rReveal').addEventListener('click',()=>{rc.runes.forEach((x,i)=>rReveal(i));rupd()});
 $('rBoard').addEventListener('click',e=>{const b=e.target.closest('.rslot');if(!b)return;rsel=+b.dataset.i;
@@ -2276,7 +2310,8 @@ function makeCSV(list){
   if(isCast(r)){rows.push([r.date,tm,'Spell cast',mp,'',r.spellName||'','','','','','','','','',[r.goal&&'Goal: '+r.goal,r.text].filter(Boolean).join('\n\n'),[OUT[r.outcome||'waiting'],r.resDate,r.results].filter(Boolean).join(' · '),r.tags||'',(r.photos||[]).length||'']);continue}
   if(isNote(r)){rows.push([r.date,tm,'Journal entry',mp,'',r.title||'','','','','','','','','',r.text||'','',r.tags||'',(r.photos||[]).length||'']);continue}
   for(const c of allCards(r)){const k=DECK[c.card];
-  rows.push([r.date,tm,'Tarot reading',mp,SP[r.spread]?.n||'',r.q,c.n,c.pos,c.card||'',c.kind,c.card?(c.rev?'Yes':'No'):'',k?SN[k.s]:'',k?(c.rev?k.r:k.u):'',c.note||'',r.notes||'',r.look||'',r.tags||'',''])}}
+  rows.push([r.date,tm,'Tarot reading',mp,SP[r.spread]?.n||'',r.q,c.n,c.pos,c.card||'',c.kind,c.card?(c.rev?'Yes':'No'):'',k?SN[k.s]:'',k?(c.rev?k.r:k.u):'',c.note||'',r.notes||'',r.look||'',r.tags||'',''])}
+  if(r.ritual)(r.runes||[]).filter(x=>x.rune).forEach((x,i)=>{const k=RUNE[x.rune];rows.push([r.date,tm,'Daily ritual rune',mp,'',r.q||'',i+1,x.pos,x.rune,'Rune','',k?AETT[k.aett]:'',k?k.k:'',x.note||'',r.notes||'',r.look||'',r.tags||'',''])})}
  return '﻿'+rows.map(x=>x.map(q).join(',')).join('\r\n');
 }
 
@@ -2891,7 +2926,7 @@ $('rdFindL').addEventListener('click',e=>{const b=e.target.closest('[data-cfi],[
  (b.dataset.cfi?BK.view.goTo(b.dataset.cfi):BK.view.goTo(+b.dataset.pg)).catch(()=>{})});
 $('rdSl').addEventListener('change',e=>{BK.view?.goToFraction(+e.target.value/1000)});
 $('rdPrev').onclick=()=>BK.view?.goLeft();$('rdNext').onclick=()=>BK.view?.goRight();
-window.__bk={SRC,BK,bkChrome};addEventListener('pagehide',()=>bkPutPos());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')bkPutPos()});
+window.__bk={SRC,BK,bkChrome,get R(){return R},get cur(){return cur}};addEventListener('pagehide',()=>bkPutPos());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')bkPutPos()});
 /* editing */
 SRC.openEd=(h={})=>{SRC.ed=h.id?JSON.parse(JSON.stringify(h)):{type:'source',media:'book',status:'done',rating:0,...h};SRC.nw=[];ls.set(SRDK,SRC.ed);
  if(location.hash==='#source-edit')SRC.fill();else location.hash='source-edit';scrollTo(0,0)};
@@ -3206,7 +3241,7 @@ WRAP.build=(kind,close)=>{const end=close?close.d:today(),p=prevSab(end,kind==='
  const tarot=E.filter(r=>!isNote(r)&&!isRune(r)&&!isCast(r)),runes=E.filter(isRune),notes=E.filter(isNote),casts=E.filter(isCast);
  const cards=mine.filter(r=>!isNote(r)&&!isRune(r)&&!isCast(r)).flatMap(r=>r.cards.flatMap(c=>[c,...(c.cl||[])])).filter(c=>DECK[c.card]);
  const tally=a=>{const m={};a.forEach(x=>m[x]=(m[x]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1])};
- const tc=tally(cards.map(c=>c.card)),ts=tally(cards.map(c=>DECK[c.card].s)),tr=tally(runes.flatMap(r=>(r.runes||[]).map(x=>x.rune)).filter(n=>RUNE[n]));
+ const tc=tally(cards.map(c=>c.card)),ts=tally(cards.map(c=>DECK[c.card].s)),tr=tally(E.filter(r=>isRune(r)||r.ritual).flatMap(r=>(r.runes||[]).map(x=>x.rune)).filter(n=>RUNE[n]));
  const tags=tally(E.flatMap(r=>tagArr(r.tags)).filter(t=>t!==OTHER_TAG)),tm=tally(E.map(r=>moon(r.date,timeOf(r))?.i).filter(i=>i!=null));
  const tsp=tally(casts.map(r=>r.spellName||'Spell')),worked=casts.filter(r=>['yes','partial'].includes(r.outcome)).length;
  const dset=[...new Set(E.map(r=>r.date))].sort();let best=0,run=0,prev=null;for(const d of dset){const n=prev&&Math.round((new Date(d+'T12:00')-new Date(prev+'T12:00'))/864e5)===1;run=n?run+1:1;best=Math.max(best,run);prev=d}
@@ -3364,10 +3399,11 @@ async function bkEntry(B,r){B.on();
  else if(isCast(r)){bkHead(B,r,r.spellName||'Spell','cast','Spell cast');for(const [h,t] of [['Goal',r.goal],['How it went',r.text]])if(t){B.label(h);B.paras(t)}
   await B.photos(r.photos,60);B.label(`Results: ${OUT[r.outcome||'waiting']}${r.resDate?' ('+fmtDate(r.resDate)+')':''}`);if(r.results)B.paras(r.results)}
  else if(isNote(r)){bkHead(B,r,r.title||'Journal entry','note','Journal');if(r.text)B.paras(r.text,{size:10});await B.photos(r.photos)}
- else{const sp=SP[r.spread]||SP.custom,D=bkSpreadDims(B,r);B.need((D?D.gh:0)+80);bkHead(B,r,r.q||allCards(r).filter(c=>c.kind==='Main'&&c.card).map(c=>c.card).join(', ')||'Reading','tarot',sp.n+(forOther(r)?' · for someone else':''));await bkSpread(B,r);
+ else{const sp=SP[r.spread]||SP.custom,D=bkSpreadDims(B,r);B.need((D?D.gh:0)+80);bkHead(B,r,r.q||allCards(r).filter(c=>c.kind==='Main'&&c.card).map(c=>c.card).join(', ')||'Reading','tarot',(r.ritual?'Daily ritual · ':'')+sp.n+(forOther(r)?' · for someone else':''));await bkSpread(B,r);
   for(const c of allCards(r)){if(!c.card&&!c.note)continue;const k=DECK[c.card],ind=c.kind==='Clarifier'?12:0;B.need(28);
    B.text(`${c.kind==='Clarifier'?'Clarifier for '+c.n+': ':c.n+'. '+c.pos+': '}${c.card||'No card'}${c.rev?' (reversed)':''}`,{size:9,font:'helvetica',style:'bold',ind});
    if(k)B.text(c.rev?k.r:k.u,{size:8,font:'helvetica',col:BK_TEAL,ind});if(c.note)B.text(c.note,{size:9.5,ind});B.y+=2}
+  if(r.ritual){const rs=(r.runes||[]).filter(x=>x.rune);if(rs.length){B.need(Math.ceil(rs.length/8)*42+40);B.label('Rune');bkStones(B,rs);rs.forEach((x,i)=>{const k=RUNE[x.rune];B.need(30);B.text(`${x.pos}: ${x.rune}`,{size:9,font:'helvetica',style:'bold'});if(k)B.text(k.k,{size:8,font:'helvetica',col:BK_TEAL});if(x.note)B.text(x.note,{size:9.5});B.y+=3})}}
   for(const [h,t] of [['Interpretation',r.notes],['Looking back',r.look]])if(t){B.label(h);B.paras(t)}
   await B.photos(r.photos,60)}
  if(r.tags){B.y+=2;B.text('Tags: '+r.tags,{size:7.5,font:'helvetica',col:BK_SOFT})}}
@@ -3597,27 +3633,65 @@ function hrPick(){const L=SRC.items.filter(hrOK).sort((a,b)=>!!b.pin-!!a.pin||(b
 $('hRead').addEventListener('click',e=>{if(e.target.closest('[data-hradd]'))hrPick();const x=e.target.closest('[data-hrx]');if(x){const id=x.dataset.hrx,t=SRC.items.find(s=>s.id===id)?.title;hrPin(id,false).then(()=>toast(`Took ${t||'it'} off Currently reading.`,()=>hrPin(id,true)))}});
 const WIDK='grimoire-widget-sent';
 function widPull(){const d=today(),day=R.filter(r=>r.date===d),late=(a,b)=>(b.time||'').localeCompare(a.time||'')||(b.created||0)-(a.created||0);
- const rds=day.filter(r=>!isNote(r)&&!isRune(r)&&!isCast(r)&&(r.cards||[]).length).sort(late),rd=rds.find(r=>/daily/i.test(r.tags||''))||rds[0];
- const ru=day.filter(r=>isRune(r)&&(r.runes||[]).length).sort(late)[0],rn=ru?.runes?.[0]?.rune;
+ const rit=day.filter(r=>r.ritual).sort(late)[0],rds=day.filter(r=>!isNote(r)&&!isRune(r)&&!isCast(r)&&(r.cards||[]).some(c=>c.card)).sort(late),rd=rit&&rit.cards.some(c=>c.card)?rit:rds.find(r=>/daily/i.test(r.tags||''))||rds[0];
+ const rn=rit?.runes?.find(x=>x.rune)?.rune||day.filter(r=>isRune(r)&&(r.runes||[]).some(x=>x.rune)).sort(late)[0]?.runes?.find(x=>x.rune)?.rune;
  if(!rd&&!rn)return null;
- const cards=(rd?.cards||[]).slice(0,3).map(c=>{const k=DECK[c.card]||{};return {name:c.card,rev:!!c.rev,img:k.img||'',kw:String((c.rev?k.r:k.u)||'').split(',').slice(0,2).map(x=>x.trim()).filter(Boolean).join(', ')}});
+ const cards=(rd?.cards||[]).filter(c=>c.card).slice(0,3).map(c=>{const k=DECK[c.card]||{};return {name:c.card,rev:!!c.rev,img:k.img||'',kw:String((c.rev?k.r:k.u)||'').split(',').slice(0,2).map(x=>x.trim()).filter(Boolean).join(', ')}});
  const rune=rn&&RUNE[rn]?{name:rn,kw:String(RUNE[rn].k||'').split(',')[0].trim(),lines:RUNE[rn].lines}:null;
  return {v:1,date:d,sent:Date.now(),cards,rune}}
-function drawHWid(){const el=$('hWid');if(!el)return;const p=window.GRIM?.status().connected&&widPull();el.hidden=!p;if(!p)return;
- const sent=ls.get(WIDK,null),sig=JSON.stringify([p.cards.map(c=>c.name+c.rev),p.rune?.name]),done=sent&&sent.date===p.date&&sent.sig===sig;
- $('hWidT').textContent=(p.cards.length?p.cards.length+(p.cards.length===1?' card':' cards'):'No cards')+' · '+(p.rune?p.rune.name:'no rune')+(done?' · sent ✓':'');
- $('hWidGo').textContent=done?'Send again':'📲 Send to widget';el.dataset.sig=sig}
-$('hWidGo').addEventListener('click',async()=>{const b=$('hWidGo'),p=widPull();if(!p)return;b.disabled=true;b.textContent='Sending…';
- try{await GRIM.sendWidget(p);ls.set(WIDK,{date:p.date,sig:$('hWid').dataset.sig});toast('Sent. Your widget picks it up in about 15–30 minutes (iOS decides). Tap ⟳ on the big widget to grab it now.')}
- catch(e){toast(e.message||'Couldn’t send. Are you online?')}finally{b.disabled=false;drawHWid()}});
-function drawHome(){PAD.show();drawHRead();drawHWid();drawHRecap();drawHBk();const d=new Date(),h=d.getHours(),m=moon(today(),hm(d));
+async function widSend(quiet){const p=widPull();if(!p||!window.GRIM?.status().connected)return false;const sig=JSON.stringify([p.cards.map(c=>c.name+c.rev),p.rune?.name]);
+ try{await GRIM.sendWidget(p);ls.set(WIDK,{date:p.date,sig});ls.del(WIDK+'-due');return true}catch(e){ls.set(WIDK+'-due',p.date);if(!quiet)toast('Saved. The widget will update when you’re back online.');return false}finally{drawHRit()}}
+addEventListener('online',()=>{if(ls.get(WIDK+'-due',null)===today())widSend(true)});
+function drawHRit(){const el=$('hRit');if(!el)return;const d=today(),rit=R.filter(r=>r.ritual&&r.date===d).sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
+ const sent=ls.get(WIDK,null),due=ls.get(WIDK+'-due',null)===d,sp=ls.get(DR.S,'one');
+ const cs=rit?rit.cards.filter(c=>c.card).slice(0,3):[],ru=rit?.runes?.find(x=>x.rune)?.rune;
+ el.innerHTML=`<div class="hritc">${rit?cs.map(c=>face(c.card,c.rev)).join(''):SP[sp].p.map(()=>back()).join('')}</div><div class="hrits">${stone(ru||'',false)}</div>
+  <div class="hritt"><b>Daily ritual</b><i>${rit?(due?'Done for today · widget updates when online':'Done for today ✓'+(sent?.date===d?' · on your widget':'')):'Breathe, pull, and log it in one go'}</i></div><span class="go" aria-hidden="true">→</span>`;
+ if(due&&navigator.onLine&&!drawHRit.busy){drawHRit.busy=1;widSend(true).finally(()=>drawHRit.busy=0)}}
+/* ---------- daily ritual ---------- */
+DR.S='grimoire-ritual-spread';
+const drRune=()=>({...blankRune('custom'),runes:[{pos:'Rune of the day',rune:'',note:''}]});
+const drTarot=sp=>({...blank(sp||ls.get(DR.S,'one')),ritual:true});
+function drEnter(){if(DR.on)return;DR.stash={cur,rc,sel,ci,rsel};DR.on=true;
+ cur=ls.get(DR.T,null)||drTarot();rc=ls.get(DR.U,null)||drRune();sel=0;ci=-1;rsel=0;
+ $('ritTarot').append(document.querySelector('#vNew .desk'));$('ritRunes').append(document.querySelector('#vRunes .desk'));
+ fillForm();fillRunes();drFill()}
+function drLeave(){if(!DR.on)return;DR.on=false;
+ document.querySelector('#vNew .meta').after(document.querySelector('#ritTarot .desk'));document.querySelector('#vRunes .meta').after(document.querySelector('#ritRunes .desk'));
+ ({cur,rc,sel,ci,rsel}=DR.stash);DR.stash=null;fillForm();fillRunes()}
+function drFill(){const m=moon(cur.date,cur.time);
+ $('ritSub').textContent=new Date(cur.date+'T12:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})+(m?' · '+PH[m.i]:'');
+ for(const b of $('ritSp').children)b.setAttribute('aria-pressed',b.dataset.sp===cur.spread);$('ritSpN').textContent=SP[cur.spread]?.n||'';
+ $('ritQ').value=cur.q||'';$('ritNotes').value=cur.notes||'';$('ritTags').value=cur.tags||'';$('ritEd').hidden=!cur.id;$('ritSave').textContent=cur.id?'Save changes':'Save ritual';drGo()}
+function drGo(){const needC=cur.cards.some(c=>!c.card),needR=!rc.runes.some(x=>x.rune);$('ritBegin').hidden=!needC&&!needR;
+ $('ritBegin').textContent=needC&&needR?'Begin: breathe, deal, draw':needC?'Deal the cards':'Draw your rune';
+ $('ritHint').textContent=needC||needR?'Or tap a spot and pick what you pulled by hand.':'Tap the cards and the stone to turn them over.'}
+function drOpen(r){const{runes,...t}=JSON.parse(JSON.stringify(r));ls.set(DR.T,{...t,ritual:true});ls.set(DR.U,{...drRune(),runes:(runes||[]).length?runes:drRune().runes});
+ if(DR.on){cur=ls.get(DR.T,null);rc=ls.get(DR.U,null);sel=0;ci=-1;rsel=0;fillForm();fillRunes();drFill()}else location.hash='ritual';scrollTo(0,0)}
+$('ritSp').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b||b.dataset.sp===cur.spread)return;const old={spread:cur.spread,cards:cur.cards},had=usedCards().length||cur.cards.some(c=>c.note);
+ cur.spread=b.dataset.sp;cur.cards=SP[cur.spread].p.map(p=>({pos:p,card:'',rev:false}));sel=0;ci=-1;ls.set(DR.S,cur.spread);upd();drFill();
+ if(had)toast('New spread, fresh table.',()=>{Object.assign(cur,old);sel=0;ci=-1;upd();drFill()})});
+for(const [id,f] of [['ritQ','q'],['ritNotes','notes'],['ritTags','tags']])$(id).addEventListener('input',e=>{cur[f]=e.target.value;draft()});
+$('ritBegin').addEventListener('click',()=>{const needC=cur.cards.some(c=>!c.card),needR=!rc.runes.some(x=>x.rune);
+ const go=()=>{if(needC)deal();if(needR)rDrawOne();drGo()};
+ if(usedCards().length||rc.runes.some(x=>x.rune))go();else ritual('tarot',cur.q,go)});
+$('ritReset').addEventListener('click',()=>{const o={c:cur,r:rc};cur=drTarot(cur.spread);rc=drRune();sel=0;ci=-1;rsel=0;draft();rdraft();fillForm();fillRunes();drFill();
+ toast('Cleared.',()=>{cur=o.c;rc=o.r;draft();rdraft();fillForm();fillRunes();drFill()})});
+$('ritSave').addEventListener('click',async()=>{
+ if(!cur.cards.some(c=>c.card)&&!rc.runes.some(x=>x.rune)){toast('Pull a card or a rune first.');return}
+ const st=({hid,...o})=>o,now=Date.now(),{_dt,...base}=cur,fresh=!cur.id&&!_dt;
+ const r={...base,ritual:true,cards:cur.cards.map(c=>({...st(c),cl:(c.cl||[]).map(st)})),runes:rc.runes.filter(x=>x.rune||x.note).map(st),id:cur.id||uid(),date:fresh?today():(cur.date||today()),time:fresh?hm(new Date()):(cur.time||hm(new Date())),updated:now,created:cur.created||now};
+ await put(r);const sp=cur.spread;cur=drTarot(sp);rc=drRune();ls.del(DR.T);ls.del(DR.U);
+ let msg='Ritual saved.';if(r.date===today()&&window.GRIM?.status().connected){msg=(await widSend(true))?'Ritual saved. Your widget updates in about 15–30 minutes (iOS decides), or tap ⟳ on it.':'Ritual saved. The widget will update when you’re back online.'}
+ openId=r.id;location.hash='journal';toast(msg)});
+function drawHome(){PAD.show();drawHRead();drawHRit();drawHRecap();drawHBk();const d=new Date(),h=d.getHours(),m=moon(today(),hm(d));
  $('hHi').textContent=(h<5?'Late night':h<12?'Good morning':h<17?'Good afternoon':'Good evening')+' · '+d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
  if(m){$('hMoon').innerHTML=moonSvg(m.f);$('hPhase').textContent=PH[m.i];$('hSub').textContent=`${m.lit}% lit · day ${Math.floor(m.age)+1} of the lunar cycle`}
  {const {ph,sb}=upcoming(2),f=x=>new Date(x.t).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});$('hNext').textContent=[...ph.map(x=>[x.d,`${QN[x.q]} ${f(x)}`]),...sb.map(x=>[x.d,`${x.n} ${new Date(x.d+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}`])].sort((a,b)=>a[0].localeCompare(b[0])).map(x=>x[1]).join(' · ')}
  const nT=R.filter(r=>!isNote(r)&&!isRune(r)&&!isCast(r)).length,nR=R.filter(isRune).length,nN=R.filter(isNote).length,pl=(n,w)=>n+' '+w+(n===1?'':'s');
  $('hc_tarot').textContent=nT?pl(nT,'reading')+' logged':'';$('hc_runes').textContent=nR?pl(nR,'pull')+' logged':'';$('hc_journal').textContent=R.length?pl(R.length,'entry').replace('entrys','entries')+' in the book':'';$('hc_patterns').textContent='';for(const o of IDX){if(o.c.noHome)continue;const n=o.count?o.count():o.items.length;$('hc_'+o.c.key).textContent=n?n+' '+(n===1?o.c.one:o.c.many)+' '+(o.c.homeIn||'in the index'):''}
  const last=[...R].sort((a,b)=>tkey(b).localeCompare(tkey(a)))[0];
- $('hLast').innerHTML=last?`Last in the book: <a href="#journal" id="hLastA">${esc(isCast(last)?'Cast: '+(last.spellName||'Spell'):isNote(last)?(last.title||'Journal entry'):isRune(last)?'Rune pull':((SP[last.spread]||{}).n||'Tarot reading'))}</a>, ${esc(new Date(last.date+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}))}.`:'Your book is empty. Pick a page and begin.';
+ $('hLast').innerHTML=last?`Last in the book: <a href="#journal" id="hLastA">${esc(isCast(last)?'Cast: '+(last.spellName||'Spell'):isNote(last)?(last.title||'Journal entry'):isRune(last)?'Rune pull':last.ritual?'Daily ritual':((SP[last.spread]||{}).n||'Tarot reading'))}</a>, ${esc(new Date(last.date+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}))}.`:'Your book is empty. Pick a page and begin.';
  const a=$('hLastA');if(a)a.onclick=()=>{openId=last.id}}
 /* ---------- meditate ---------- */
 const MEDK='grimoire-med-v1';
@@ -3785,11 +3859,12 @@ function route(){const h=location.hash.slice(1)||'home';let v=h,arg='';
  if(h.startsWith('read/')){v='read';arg=decodeURIComponent(h.slice(5))}
  for(const o of IDX){const c=o.c;if(h.startsWith(c.one+'/')){v=c.one;arg=decodeURIComponent(h.slice(c.one.length+1))}}
  const idxV=[...IDX.flatMap(o=>[o.c.key,o.c.one,o.c.one+'-edit']),'cast','calendar'];
- if(!['home','new','runes','journal','patterns','write','meditate','read',...idxV].includes(v))v='home';
+ if(!['home','new','runes','journal','patterns','write','meditate','read','ritual',...idxV].includes(v))v='home';
+ if(v==='ritual')drEnter();else drLeave();$('vRit').hidden=v!=='ritual';if(v==='ritual'){drFill();if(route.last!=='ritual')scrollTo(0,0)}
  if(v==='read'){if(BK.id!==arg)openReader(arg)}else if(BK.id||!$('vRead').hidden)bkClose();
  $('vHome').hidden=v!=='home';if(v==='home')drawHome();$('vMed').hidden=v!=='meditate';if(v==='meditate'){drawMed();scrollTo(0,0)}
  $('vNew').hidden=v!=='new';$('vRunes').hidden=v!=='runes';if(v==='runes')fillRunes();$('vJournal').hidden=v!=='journal';$('vPatterns').hidden=v!=='patterns';$('vNote').hidden=v!=='write';
- let nav={write:'journal'}[v]||v;
+ let nav={write:'journal',ritual:'ritual'}[v]||v;
  for(const o of IDX){const c=o.c,P=c.P;$('v_'+P).hidden=v!==c.key;$('v_'+P+'1').hidden=v!==c.one;$('v_'+P+'E').hidden=v!==c.one+'-edit';
   if(v===c.key){o.draw();if(![c.key,c.one,c.one+'-edit','read'].includes(route.last))scrollTo(0,0)}if(v===c.one){o.drawOne(arg);scrollTo(0,0)}if(v===c.one+'-edit')o.fill();if([c.one,c.one+'-edit'].includes(v))nav=c.key}
  if(nav==='sigils')nav='spells';
@@ -3797,7 +3872,7 @@ function route(){const h=location.hash.slice(1)||'home';let v=h,arg='';
  $('vCal').hidden=v!=='calendar';if(v==='calendar'){drawCal();nav='home'}
  $('vCast').hidden=v!=='cast';if(v==='cast'){fillCast();nav='spells'}
  if(v==='read')nav='library';
- document.body.dataset.sec=({home:'home',new:'tarot',runes:'runes',journal:'journal',write:'journal',patterns:'patterns',herbs:'herbs',crystals:'crystals',spells:'spells',practice:'practice',library:'library'})[nav]||'home';
+ document.body.dataset.sec=({ritual:'ritual',home:'home',new:'tarot',runes:'runes',journal:'journal',write:'journal',patterns:'patterns',herbs:'herbs',crystals:'crystals',spells:'spells',practice:'practice',library:'library'})[nav]||'home';
  [['navHome','home'],['navNew','new'],['navRunes','runes'],['navHerbs','herbs'],['navCrystals','crystals'],['navSpells','spells'],['navPractice','practice'],['navJournal','journal'],['navPatterns','patterns']].forEach(([id,k])=>k===nav?$(id).setAttribute('aria-current','page'):$(id).removeAttribute('aria-current'));
  if(v==='journal')drawJournal();if(v==='patterns')drawPatterns();route.last=v}
 addEventListener('hashchange',route);
