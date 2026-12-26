@@ -205,7 +205,9 @@ const bGet=id=>btx('readonly',s=>s.get(id)),bPut=v=>btx('readwrite',s=>s.put(v))
 const bKeys=()=>btx('readonly',s=>s.getAllKeys());
 const booksRepo=()=>{const c=cfg();return c?(c.books||c.repo.split('/')[0]+'/grimoire-books'):null};
 const bookErr=e=>{if(e.status===404||e.status===403)return new Error('GitHub said no. Check that the grimoire-books repo exists and your token includes it.');
- if(e.status===409)return new Error('The grimoire-books repo is empty. Add a README on GitHub first.');if(e.status===422)return new Error('GitHub refused that file (books must be under 100 MB).');return e};
+ if(e.status===409)return new Error('The grimoire-books repo is empty. Add a README on GitHub first.');if(e.status===422)return new Error('GitHub refused that file (books must be under 100 MB).');if(e.status===401)return new Error('GitHub turned the book upload away (401). It stays on this device and will try again.');return e};
+/* big books go up in pieces: GitHub's API balks at very large single uploads */
+const PART=16*1024*1024,partPaths=rec=>(rec.parts||[]).map((_,i)=>rec.path+'.p'+i),shelfPaths=rec=>rec.parts?partPaths(rec):[rec.path];
 const dataURL=blob=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(String(f.result));f.onerror=()=>rej(f.error);f.readAsDataURL(blob)});
 let shelfQ=Promise.resolve();
 /* rewrite the shelf as one parentless commit: keep every file but `drop`, add `add` ({path,sha}) */
@@ -229,26 +231,28 @@ const books={
  /* upload a kept file to grimoire-books; returns the blob sha */
  async upload(rec,onProg){const c=cfg();if(!c)throw new Error('Set up sync first to keep books on GitHub.');if(!navigator.onLine)throw new Error('You’re offline.');
   const f=await bGet(rec.id);if(!f)throw new Error('This book isn’t on this device anymore.');
-  onProg&&onProg('Preparing…');const u=await dataURL(f.blob),b64=u.slice(u.indexOf(',')+1);
-  onProg&&onProg('Uploading…');let sha;
-  try{sha=(await gh('/repos/'+booksRepo()+'/git/blobs',{method:'POST',body:{content:b64,encoding:'base64'}})).sha;
-   onProg&&onProg('Shelving…');await reshelf([{path:rec.path,sha}])}catch(e){throw bookErr(e)}
-  return sha},
+  const n=Math.max(1,Math.ceil(f.blob.size/PART)),shas=[],put1=async b=>{const u=await dataURL(b);return (await gh('/repos/'+booksRepo()+'/git/blobs',{method:'POST',body:{content:u.slice(u.indexOf(',')+1),encoding:'base64'}})).sha};
+  try{for(let i=0;i<n;i++){onProg&&onProg(n>1?`Uploading ${Math.round(i/n*100)}%…`:'Uploading…');shas.push(await put1(n>1?f.blob.slice(i*PART,(i+1)*PART):f.blob))}
+   onProg&&onProg('Shelving…');
+   if(n>1){const r={...rec,parts:shas};await reshelf(partPaths(r).map((path,i)=>({path,sha:shas[i]})),[rec.path]);return {sha:shas[0],parts:shas}}
+   await reshelf([{path:rec.path,sha:shas[0]}]);return shas[0]}catch(e){throw bookErr(e)}},
  /* the file, from this device or else downloaded (and kept) */
  async file(rec,onProg){const f=await bGet(rec.id);if(f)return f.blob;
   if(!rec.sha)throw new Error('This book was added on another device and hasn’t finished uploading yet.');
   if(!cfg())throw new Error('Set up sync to download your books.');if(!navigator.onLine)throw new Error('You’re offline, and this book isn’t downloaded on this device yet.');
-  const r=await gh('/repos/'+booksRepo()+'/git/blobs/'+rec.sha,{raw:true});if(!r.ok)throw bookErr({status:r.status});
-  let blob;const total=+r.headers.get('content-length')||rec.size||0;
-  if(r.body&&onProg&&total){const rd=r.body.getReader(),parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onProg(Math.min(1,got/total))}blob=new Blob(parts)}
-  else blob=await r.blob();
+  const total=rec.size||0,bits=[];let got=0;
+  for(const sh of rec.parts||[rec.sha]){const r=await gh('/repos/'+booksRepo()+'/git/blobs/'+sh,{raw:true});if(!r.ok)throw bookErr({status:r.status});
+   const tot=total||+r.headers.get('content-length')||0;
+   if(r.body&&onProg&&tot){const rd=r.body.getReader();for(;;){const {done,value}=await rd.read();if(done)break;bits.push(value);got+=value.length;onProg(Math.min(1,got/tot))}}
+   else{const b=await r.blob();bits.push(b);got+=b.size}}
+  let blob=new Blob(bits);
   blob=new Blob([blob],{type:rec.kind==='pdf'?'application/pdf':'application/epub+zip'});
   await bPut({id:rec.id,blob,name:rec.name,kind:rec.kind,size:blob.size,at:Date.now()});return blob},
  has:async id=>!!(await bGet(id)),
  downloaded:async()=>new Set(await bKeys()),
  forget:id=>bDel(id),
  /* take a book off the shelf for good: from GitHub and this device */
- async remove(rec){await bDel(rec.id).catch(()=>{});if(rec.sha&&cfg())try{await reshelf([],[rec.path])}catch(e){throw bookErr(e)}},
+ async remove(rec){await bDel(rec.id).catch(()=>{});if(rec.sha&&cfg())try{await reshelf([],shelfPaths(rec))}catch(e){throw bookErr(e)}},
  async usage(){let n=0,bytes=0;await btx('readonly',s=>{const q=s.openCursor();q.onsuccess=()=>{const c=q.result;if(c){n++;bytes+=c.value.size||0;c.continue()}};return null});return {n,bytes}}
 };
 window.GRIM.books=books;

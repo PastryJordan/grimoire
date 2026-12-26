@@ -2751,8 +2751,8 @@ let bkBusy=false;
 async function bkFlush(){if(bkBusy||!bkOK()||!GRIM.books.connected()||!navigator.onLine)return;bkBusy=true;
  try{for(;;){await bkRefresh();const x=SRC.items.find(s=>s.ebook&&!s.ebook.sha&&BK.local.has(s.ebook.id)&&!BK.up.has(s.id)&&!BK.fail?.has(s.ebook.id));if(!x)break;
   const set=t=>{BK.up.set(x.id,t);bkSoft()};
-  try{const sha=await GRIM.books.upload(x.ebook,set);const cur=SRC.items.find(s=>s.id===x.id);
-   if(cur&&cur.ebook?.id===x.ebook.id){const {local,...e}=cur.ebook;await SRC.put({...cur,ebook:{...e,sha},updated:Date.now()})}}
+  try{const res=await GRIM.books.upload(x.ebook,set),sha=typeof res==='string'?res:res.sha,parts=typeof res==='string'?null:res.parts;const cur=SRC.items.find(s=>s.id===x.id);
+   if(cur&&cur.ebook?.id===x.ebook.id){const {local,parts:_p,...e}=cur.ebook;await SRC.put({...cur,ebook:{...e,sha,...(parts?{parts}:{})},updated:Date.now()})}}
   catch(e){(BK.fail||(BK.fail=new Set())).add(x.ebook.id);toast(e.message||'Couldn’t upload that book. It stays on this device and will try again later.')}
   finally{BK.up.delete(x.id);bkSoft()}}}
  finally{bkBusy=false}}
