@@ -411,7 +411,23 @@ a.gl[href]:hover{color:var(--acc)}.gl.dead{text-decoration-style:dashed;opacity:
 .rtebar{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;gap:4px;padding:8px;background:var(--cloth2);border-bottom:1px solid var(--line);border-radius:14px 14px 0 0}
 .rtebar button,.rtebar .btn{min-height:38px;min-width:38px;padding:0 10px;font-size:14px;background:var(--panel);border:0;border-radius:8px;font-weight:600}
 .rtebar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.rtebar .sep{width:1px;background:var(--line);margin:4px 2px}
+.rtebar .sep{width:1px;background:var(--line);margin:4px 2px;flex:none}
+.rtebar{display:block!important;padding:0!important}.rterow{display:flex;gap:4px;padding:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.rterow::-webkit-scrollbar{display:none}@media(max-width:820px){.rterow{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:40px}}.rterow>*{flex:none}
+.rtebar button[data-pop][aria-expanded=true]{background:var(--acc);color:var(--accInk)}
+.rtebar small{font-size:.72em}.tcico{border-bottom:3px solid #e07a3a;padding:0 2px;line-height:1}.hlico{background:rgba(224,181,74,.55);color:var(--ink);padding:0 4px;border-radius:3px}
+.alico{display:inline-grid;gap:2px;width:14px;vertical-align:middle}.alico i{display:block;height:2px;background:currentColor;border-radius:1px}.alico i:nth-child(2){width:70%}
+.rtepop{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-top:1px solid var(--line);background:var(--cloth)}
+.rtepop button{min-height:38px;padding:0 12px;border-radius:8px;background:var(--panel);font-weight:600}
+.rtepop .sw{width:38px;padding:0;display:grid;place-items:center;font:700 17px Georgia,serif}.rtepop .sw.none{font:600 12px system-ui;width:auto;padding:0 10px}
+.rtepop .note{flex-basis:100%;margin:0;font-size:13px}
+.bookbody .tc-1{color:#e0687a}.bookbody .tc-2{color:#ee9150}.bookbody .tc-3{color:#e8c25a}.bookbody .tc-4{color:#86c27f}.bookbody .tc-5{color:#45d6c6}.bookbody .tc-6{color:#7fb5f0}.bookbody .tc-7{color:#c19cec}.bookbody .tc-8{color:#f0a6c4}.bookbody .tc-9{color:var(--soft)}
+.bookbody .hl-1{background:rgba(224,181,74,.38)}.bookbody .hl-2{background:rgba(232,120,150,.34)}.bookbody .hl-3{background:rgba(111,174,106,.36)}.bookbody .hl-4{background:rgba(106,167,232,.34)}.bookbody .hl-5{background:rgba(179,139,224,.38)}
+.bookbody [class*=hl-]{border-radius:3px;padding:0 .12em;-webkit-box-decoration-break:clone;box-decoration-break:clone;color:var(--ink)}
+.bookbody .fs-s{font-size:.82em}.bookbody .fs-l{font-size:1.28em;line-height:1.45}.bookbody .fs-xl{font-size:1.65em;line-height:1.3}
+.bookbody .al-c{text-align:center}.bookbody .al-r{text-align:right}.bookbody s{opacity:.75}
+.bookbody ul ul,.bookbody ol ol,.bookbody ul ol,.bookbody ol ul{margin:.2em 0 .2em}
+.bookbody.sp-snug p{margin-bottom:.45em}.bookbody.sp-snug{line-height:1.5}.bookbody.sp-snug li{margin:.12em 0}
+.bookbody.sp-airy p{margin-bottom:1.5em}.bookbody.sp-airy{line-height:1.9}
 .rtebody{min-height:380px;padding:22px 24px;outline:none;margin-top:0;font-size:17px;border-radius:0 0 14px 14px}
 .rtebody:focus{box-shadow:inset 0 0 0 2px var(--acc)}
 .rtebody:empty::before{content:attr(data-ph);color:var(--soft);opacity:.6;font-style:italic}
@@ -1062,8 +1078,14 @@ body.medon{overflow:hidden}
     <h2 id="prEHead"></h2>
     <label>Title<input id="prETitle" placeholder="What I believe"></label>
     <div class="g2"><label>Chapter<select id="prECh"></select></label><div><span class="lab">Status</span><div class="chips" id="prESt" role="group" aria-label="Status"><button type="button" data-st="draft">Draft</button><button type="button" data-st="living">Living</button><button type="button" data-st="settled">Settled</button></div></div></div>
-    <div class="rte"><div class="rtebar" id="prBar" role="toolbar" aria-label="Formatting">
-      <button type="button" data-cmd="h2" title="Heading" aria-label="Heading">H1</button><button type="button" data-cmd="h3" title="Subheading" aria-label="Subheading">H2</button><span class="sep"></span><button type="button" data-cmd="bold" aria-label="Bold"><b>B</b></button><button type="button" data-cmd="italic" aria-label="Italic"><i>I</i></button><button type="button" data-cmd="underline" aria-label="Underline"><u>U</u></button><span class="sep"></span><button type="button" data-cmd="ul">• List</button><button type="button" data-cmd="ol">1. List</button><button type="button" data-cmd="quote">❝ Quote</button><button type="button" data-cmd="hr" title="Divider">✦ Divider</button><span class="sep"></span><button type="button" data-cmd="link">Link…</button><label class="btn" id="prPhL">Photo<input type="file" id="prFile" accept="image/*" hidden></label></div>
+    <div class="rte"><div class="rtebar" id="prBar" role="toolbar" aria-label="Formatting"><div class="rterow">
+      <button type="button" data-pop="style" id="prStyleB" title="Paragraph style">Text ▾</button><button type="button" data-pop="size" title="Text size" aria-label="Text size">A<small>A</small> ▾</button><span class="sep"></span>
+      <button type="button" data-cmd="bold" aria-label="Bold"><b>B</b></button><button type="button" data-cmd="italic" aria-label="Italic"><i>I</i></button><button type="button" data-cmd="underline" aria-label="Underline"><u>U</u></button><button type="button" data-cmd="strikeThrough" aria-label="Strikethrough"><s>S</s></button><span class="sep"></span>
+      <button type="button" data-pop="color" title="Text color" aria-label="Text color"><span class="tcico">A</span> ▾</button><button type="button" data-pop="hl" title="Highlight" aria-label="Highlight"><span class="hlico">ab</span> ▾</button><span class="sep"></span>
+      <button type="button" data-pop="align" title="Alignment" aria-label="Alignment"><span class="alico"><i></i><i></i><i></i></span> ▾</button><button type="button" data-cmd="ul" aria-label="Bulleted list">• List</button><button type="button" data-cmd="ol" aria-label="Numbered list">1. List</button><button type="button" data-cmd="outdent" title="Outdent list item" aria-label="Outdent">⇤</button><button type="button" data-cmd="indent" title="Indent list item" aria-label="Indent">⇥</button><span class="sep"></span>
+      <button type="button" data-cmd="hr" title="Divider" aria-label="Divider">✦</button><button type="button" data-cmd="link">Link…</button><label class="btn" id="prPhL">Photo<input type="file" id="prFile" accept="image/*" hidden></label><span class="sep"></span>
+      <button type="button" data-pop="space" title="Spacing" aria-label="Spacing">↕ ▾</button><button type="button" data-cmd="clear" title="Clear formatting" aria-label="Clear formatting">T<small>x</small></button></div>
+      <div class="rtepop" id="prPop" hidden></div></div>
       <div id="prBody" class="rtebody bookbody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Page text" data-ph="Start writing…"></div></div>
     <p class="note" style="margin:0">Tip: type [[Rosemary]] or tap Link… to link to an herb, crystal, spell or another page.</p>
     <label id="prERevL">What changed in this revision? <span class="muted">(optional)</span><input id="prERev" placeholder="Added the new moon steps I’ve been using since spring"></label>
@@ -2396,7 +2418,8 @@ PR.redraw=()=>{const h=location.hash;if(h==='#practice')PR.draw();else if(h.star
 
 /* rich text: clean, render, link */
 const PRDROP=new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','TEMPLATE','SVG','MATH','NOSCRIPT','HEAD','TITLE','META','LINK','BUTTON','INPUT','SELECT','TEXTAREA']);
-const PRTAG={P:'p',DIV:'p',H1:'h2',H2:'h2',H3:'h3',H4:'h3',H5:'h3',H6:'h3',STRONG:'strong',B:'strong',EM:'em',I:'em',U:'u',UL:'ul',OL:'ol',LI:'li',BLOCKQUOTE:'blockquote',BR:'br',HR:'hr',IMG:'img',A:'a'};
+const PRTAG={P:'p',DIV:'p',H1:'h2',H2:'h2',H3:'h3',H4:'h3',H5:'h3',H6:'h3',STRONG:'strong',B:'strong',EM:'em',I:'em',U:'u',UL:'ul',OL:'ol',LI:'li',BLOCKQUOTE:'blockquote',BR:'br',HR:'hr',IMG:'img',A:'a',S:'s',STRIKE:'s',DEL:'s',SPAN:'span',FONT:'span',MARK:'span'};
+const PRCLS=/^(tc-[1-9]|hl-[1-5]|fs-(s|l|xl))$/,PRBLK=new Set(['p','h2','h3','blockquote','li']);
 const PRINL=new Set(['#text','STRONG','EM','U','A','BR','IMG','SPAN','B','I','FONT']);
 function prClean(html){const t=document.createElement('template');t.innerHTML=html||'';const out=document.createElement('template').content;
  const walk=(src,dst)=>{for(const n of [...src.childNodes]){
@@ -2405,15 +2428,20 @@ function prClean(html){const t=document.createElement('template');t.innerHTML=ht
   const tg=PRTAG[n.tagName];if(!tg){walk(n,dst);continue}
   if(tg==='img'){const id=n.getAttribute('data-ph');if(id&&/^[\w-]+$/.test(id)){const im=document.createElement('img');im.setAttribute('data-ph',id);dst.appendChild(im)}continue}
   if(tg==='a'){const l=n.getAttribute('data-ln');if(!(l&&/^(herb|crystal|spell|page|source):[\w-]+$/.test(l))){walk(n,dst);continue}const a=document.createElement('a');a.setAttribute('data-ln',l);walk(n,a);dst.appendChild(a);continue}
-  const el=document.createElement(tg);if(tg!=='br'&&tg!=='hr')walk(n,el);dst.appendChild(el)}};
+  if(tg==='span'){const c=[...n.classList].filter(x=>PRCLS.test(x));if(!c.length){walk(n,dst);continue}const sp=document.createElement('span');sp.className=c.join(' ');walk(n,sp);dst.appendChild(sp);continue}
+  const el=document.createElement(tg);if(PRBLK.has(tg)){const ta=(n.style?.textAlign||'').toLowerCase(),al=ta==='center'?'al-c':ta==='right'?'al-r':ta?'':n.classList.contains('al-c')?'al-c':n.classList.contains('al-r')?'al-r':'';if(al)el.className=al}
+  if(tg!=='br'&&tg!=='hr')walk(n,el);dst.appendChild(el)}};
  walk(t.content,out);
  // wrap stray inline runs at the top level in paragraphs
  const fin=document.createElement('template').content;let run=null;
- for(const n of [...out.childNodes]){const inl=n.nodeType===3||['STRONG','EM','U','A','BR','IMG'].includes(n.tagName);
+ for(const n of [...out.childNodes]){const inl=n.nodeType===3||['STRONG','EM','U','S','SPAN','A','BR','IMG'].includes(n.tagName);
   if(inl){if(n.nodeType===3&&!run&&!n.nodeValue.trim())continue;if(!run){run=document.createElement('p');fin.appendChild(run)}run.appendChild(n)}else{run=null;fin.appendChild(n)}}
  // drop empty paragraphs at the end
  const d=document.createElement('div');d.appendChild(fin);
- for(const p of [...d.querySelectorAll('p,h2,h3,li,blockquote')])if(!p.textContent.trim()&&!p.querySelector('img'))p.remove();
+ const blank=p=>!p.textContent.trim()&&!p.querySelector('img');
+ for(const p of [...d.querySelectorAll('h2,h3,li,blockquote')])if(blank(p))p.remove();
+ while(d.firstElementChild?.tagName==='P'&&blank(d.firstElementChild))d.firstElementChild.remove();while(d.lastElementChild?.tagName==='P'&&blank(d.lastElementChild))d.lastElementChild.remove();
+ for(const p of d.querySelectorAll('p'))if(blank(p))p.innerHTML='<br>';
  for(const l of [...d.querySelectorAll('ul,ol')])if(!l.children.length)l.remove();
  return d.innerHTML.trim()}
 const prTarget=ln=>{const [k,id]=String(ln).split(':');const src={herb:HERBS,crystal:CRYS,spell:SPELLS,page:PR,source:SRC}[k];const it=src?.items.find(x=>x.id===id);return it?{href:'#'+k+'/'+encodeURIComponent(id),name:it.name||it.title||''}:null};
@@ -2523,7 +2551,7 @@ PR.drawOne=id=>{const p=PR.items.find(x=>x.id===id&&x.kind==='page'),back=`<a cl
   <article class="book" style="--ch:${esc(ch?.color||'#8b8b96')}"><p class="kick">${ch?`<span aria-hidden="true">${esc(ch.icon||'')}</span> ${esc(ch.title)}`:'Unsorted'}</p><h1>${esc(p.title||'Untitled page')}</h1>
    <p class="pmeta"><span class="sb st-${p.status||'draft'}">${PRST[p.status||'draft']}</span><span>Revised ${fdL(p.updated)}</span>${p.created&&fdL(p.created)!==fdL(p.updated)?`<span>· First written ${fdL(p.created)}</span>`:''}</p>
    ${p.rev?.text?`<p class="prevn">What changed${p.rev.t?' ('+fdS(p.rev.t)+')':''}: ${esc(p.rev.text)}</p>`:''}
-   <div class="bookbody">${body||'<p class="note">This page is empty. Tap Edit to start writing.</p>'}</div>
+   <div class="bookbody${p.sp?' sp-'+esc(p.sp):''}">${body||'<p class="note">This page is empty. Tap Edit to start writing.</p>'}</div>
    ${src?`<p class="note prfrom">Started from your journal entry on ${esc(fmtDate(src.date))}. <a href="#journal" data-from="${esc(src.id)}">Open it</a></p>`:''}</article>
   <nav class="pnav" aria-label="Pages">${prev?`<a class="pn" href="#page/${encodeURIComponent(prev.id)}"><small>← Previous</small><b>${esc(prev.title||'Untitled page')}</b></a>`:'<span></span>'}${next?`<a class="pn next" href="#page/${encodeURIComponent(next.id)}"><small>Next →</small><b>${esc(next.title||'Untitled page')}</b></a>`:'<span></span>'}</nav></div>`};
 $('prProf').addEventListener('click',e=>{const im=e.target.closest('img[data-big]');if(im){openLB(im.src,'');return}
@@ -2540,7 +2568,7 @@ const prChOpts=v=>{$('prECh').innerHTML=prCh().map(c=>`<option value="${esc(c.id
 PR.fill=()=>{if(!PR.ed){PR.ed=ls.get(PRDK,null);if(!PR.ed){location.hash='practice';return}}const e=PR.ed;
  $('prEHead').textContent=e.id?'Edit page':e.from?'New page from your journal':'New page';
  $('prETitle').value=e.title||'';prChOpts(e.chapter||'');prStBtns();
- $('prBody').innerHTML=prRender(e.body,true);
+ $('prBody').innerHTML=prRender(e.body,true);$('prBody').className='rtebody bookbody'+(e.sp?' sp-'+e.sp:'');prPopX();
  $('prERevL').hidden=!e.id;$('prERev').value=e.revNew||'';$('prEDel').hidden=!e.id;$('prPhL').hidden=!assets;
  $('prEBack').href=e.id?'#page/'+encodeURIComponent(e.id):'#practice';$('prEBack').textContent='← '+(e.id?(e.title||'Page'):'My Practice');
  $('prESave').textContent=e.id?'Save changes':'Save page'};
@@ -2552,7 +2580,7 @@ $('prECh').addEventListener('change',()=>{if(!PR.ed)return;const v=$('prECh').va
  if(v==='__new'){prChOpts(PR.ed.chapter||'');prChDlg(null,c=>{PR.ed.chapter=c.id;ls.set(PRDK,PR.ed);prChOpts(c.id)});return}
  PR.ed.chapter=v;ls.set(PRDK,PR.ed)});
 $('prESt').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b||!PR.ed)return;PR.ed.status=b.dataset.st;prStBtns();ls.set(PRDK,PR.ed)});
-$('prBody').addEventListener('input',prSync);
+$('prBody').addEventListener('input',prSync);$('prBody').addEventListener('pointerdown',()=>{if(!$('prPop').hidden)prPopX()});
 $('prBody').addEventListener('paste',e=>{const t=e.clipboardData?.getData('text/plain');if(t==null)return;e.preventDefault();
  const ps=t.replace(/\r/g,'').split(/\n{2,}/);document.execCommand('insertHTML',false,ps.length>1?ps.map(x=>`<p>${esc(x).replace(/\n/g,'<br>')}</p>`).join(''):esc(t).replace(/\n/g,'<br>'));prSync()});
 $('prBody').addEventListener('drop',e=>{if(e.dataTransfer?.files?.length)e.preventDefault()});
@@ -2562,10 +2590,15 @@ const prKeep=()=>{const s=getSelection();if(s.rangeCount&&$('prBody').contains(s
 const prFocus=()=>{const b=$('prBody'),s=getSelection();b.focus();if(prRange&&b.contains(prRange.startContainer)){s.removeAllRanges();s.addRange(prRange)}else if(!s.rangeCount||!b.contains(s.anchorNode)){const r=document.createRange();r.selectNodeContents(b);r.collapse(false);s.removeAllRanges();s.addRange(r)}};
 document.addEventListener('selectionchange',()=>{if($('v_prE').hidden)return;prKeep();
  const blk=(()=>{try{return document.queryCommandValue('formatBlock').toLowerCase()}catch{return ''}})();
- for(const b of $('prBar').querySelectorAll('[data-cmd]')){const c=b.dataset.cmd;let on=false;try{on=['bold','italic','underline'].includes(c)?document.queryCommandState(c):c==='ul'?document.queryCommandState('insertUnorderedList'):c==='ol'?document.queryCommandState('insertOrderedList'):c==='quote'?blk==='blockquote':['h2','h3'].includes(c)?blk===c:false}catch{}b.setAttribute('aria-pressed',String(on))}});
+ $('prStyleB').textContent=({h2:'Heading',h3:'Subheading',blockquote:'Quote'}[blk]||'Text')+' ▾';
+ for(const b of $('prBar').querySelectorAll('[data-cmd]')){const c=b.dataset.cmd;let on=false;try{on=['bold','italic','underline','strikeThrough'].includes(c)?document.queryCommandState(c):c==='ul'?document.queryCommandState('insertUnorderedList'):c==='ol'?document.queryCommandState('insertOrderedList'):c==='quote'?blk==='blockquote':['h2','h3'].includes(c)?blk===c:false}catch{}b.setAttribute('aria-pressed',String(on))}});
 $('prBar').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
-$('prBar').addEventListener('click',e=>{const b=e.target.closest('[data-cmd]');if(!b)return;const c=b.dataset.cmd;
+$('prBar').addEventListener('click',e=>{const pb=e.target.closest('[data-pop]');if(pb){prPop(pb.dataset.pop);return}
+ const o=e.target.closest('[data-fx]');if(o){prFx(o.dataset.fx,o.dataset.v);return}
+ const b=e.target.closest('[data-cmd]');if(!b)return;const c=b.dataset.cmd;
  if(c==='link'){prKeep();prLinkDlg();return}
+ if(c==='clear'){prFx('clear');return}
+ if(c==='indent'||c==='outdent'){prFocus();const s=getSelection(),li=s.anchorNode&&(s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement).closest('li');if(!li||!$('prBody').contains(li)){toast('Indent works inside a list: put the cursor in a list item.');return}document.execCommand(c);prSync();return}
  prFocus();const blk=(()=>{try{return document.queryCommandValue('formatBlock').toLowerCase()}catch{return ''}})();
  if(['h2','h3'].includes(c))document.execCommand('formatBlock',false,blk===c?'p':c);
  else if(c==='quote')document.execCommand('formatBlock',false,blk==='blockquote'?'p':'blockquote');
@@ -2573,6 +2606,56 @@ $('prBar').addEventListener('click',e=>{const b=e.target.closest('[data-cmd]');i
  else if(c==='hr')document.execCommand('insertHorizontalRule');
  else document.execCommand(c);
  prSync()});
+/* richer formatting: sizes, colors and highlights are applied with the browser's own commands using
+   marker colors, then turned into a few named classes (so pages stay clean and theme-friendly) */
+const PRTC=[['Default',''],['Wine','#e0687a'],['Ember','#ee9150'],['Gold','#e8c25a'],['Moss','#86c27f'],['Teal','#45d6c6'],['Sky','#7fb5f0'],['Violet','#c19cec'],['Rose','#f0a6c4'],['Faded','#9a9aa6']];
+const PRHL=[['None',''],['Gold','rgba(224,181,74,.6)'],['Rose','rgba(232,120,150,.55)'],['Moss','rgba(111,174,106,.55)'],['Sky','rgba(106,167,232,.55)'],['Violet','rgba(179,139,224,.6)']];
+const PRFS=[['s','Small','2','.82em'],['0','Normal','3','1em'],['l','Large','5','1.28em'],['xl','Huge','6','1.65em']];
+function prPopX(){$('prPop').hidden=true;$('prPop').dataset.k='';for(const b of $('prBar').querySelectorAll('[data-pop]'))b.setAttribute('aria-expanded','false')}
+function prPop(k){if($('prPop').dataset.k===k){prPopX();return}prKeep();const P=$('prPop');P.dataset.k=k;P.hidden=false;
+ for(const b of $('prBar').querySelectorAll('[data-pop]'))b.setAttribute('aria-expanded',String(b.dataset.pop===k));
+ P.innerHTML=k==='style'?[['p','Text'],['h2','<b style="font:17px Marcellus,serif">Heading</b>'],['h3','<span style="font:15px Marcellus,serif">Subheading</span>'],['blockquote','<i>❝ Quote</i>']].map(([v,l])=>`<button type="button" data-fx="blk" data-v="${v}">${l}</button>`).join('')
+ :k==='size'?PRFS.map(([v,l,,em])=>`<button type="button" data-fx="fs" data-v="${v}"><span style="font-size:${em}">${l}</span></button>`).join('')+'<p class="note">Select some words first.</p>'
+ :k==='color'?PRTC.map(([l,c],i)=>`<button type="button" class="sw${i?'':' none'}" data-fx="tc" data-v="${i}" title="${l}" aria-label="${l}"${i?` style="color:${c}"`:''}>${i?'A':'Default'}</button>`).join('')+'<p class="note">Select some words first.</p>'
+ :k==='hl'?PRHL.map(([l,c],i)=>`<button type="button" class="sw${i?'':' none'}" data-fx="hl" data-v="${i}" title="${l}" aria-label="${l}"${i?` style="background:${c}"`:''}>${i?'':'None'}</button>`).join('')+'<p class="note">Select some words first.</p>'
+ :k==='align'?[['Left','left'],['Center','center'],['Right','right']].map(([l,v])=>`<button type="button" data-fx="al" data-v="${v}">${l}</button>`).join('')
+ :[['snug','Snug'],['','Normal'],['airy','Airy']].map(([v,l])=>`<button type="button" data-fx="sp" data-v="${v}" aria-pressed="${(PR.ed?.sp||'')===v}">${l}</button>`).join('')+'<p class="note">Spacing between lines and paragraphs, for this whole page. Tip: an empty line now stays put when you save.</p>'}
+const prCSS=(cmd,v)=>{try{document.execCommand('styleWithCSS',false,true)}catch{}document.execCommand(cmd,false,v);try{document.execCommand('styleWithCSS',false,false)}catch{}};
+function prFx(k,v){const B=$('prBody');
+ if(k==='sp'){if(!PR.ed)return;if(v)PR.ed.sp=v;else delete PR.ed.sp;B.className='rtebody bookbody'+(v?' sp-'+v:'');prPop('space');prPop('space');prSync();return}
+ prFocus();const s=getSelection();
+ if(k==='blk'){let blk='';try{blk=document.queryCommandValue('formatBlock').toLowerCase()}catch{}document.execCommand('formatBlock',false,v===blk?'p':v);prPopX();prSync();return}
+ if(k==='al'){document.execCommand(v==='center'?'justifyCenter':v==='right'?'justifyRight':'justifyLeft');prPopX();prSync();return}
+ if(!s.rangeCount||s.isCollapsed){toast('Select some words first, then pick a style.');return}
+ if(k==='tc')prCSS('foreColor',`rgb(1,2,${+v})`);
+ else if(k==='hl')prCSS('hiliteColor',`rgb(1,3,${+v})`);
+ else if(k==='fs')prCSS('fontSize',(PRFS.find(x=>x[0]===v)||PRFS[1])[2]);
+ else if(k==='clear'){document.execCommand('removeFormat');prCSS('foreColor','rgb(1,2,0)');prCSS('hiliteColor','rgb(1,3,0)');prCSS('fontSize','3')}
+ prNorm();prPopX();prSync()}
+function prNorm(){const root=$('prBody'),marks=[];
+ const rgb=c=>{c=String(c||'').trim();let m=/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/.exec(c);if(m)return [+m[1],+m[2],+m[3]];m=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c);return m?[parseInt(m[1],16),parseInt(m[2],16),parseInt(m[3],16)]:null};
+ const FSZ={'x-small':'s','small':'s','medium':'0','large':'l','x-large':'l','xx-large':'xl','xxx-large':'xl','-webkit-xxx-large':'xl','1':'s','2':'s','3':'0','4':'l','5':'l','6':'xl','7':'xl'};
+ const unwrap=el=>el.replaceWith(...el.childNodes);
+ for(let el of [...root.querySelectorAll('span[style],font,b[style],i[style]')]){if(!root.contains(el))continue;const st=el.style,add={};
+  const c=rgb(st.color||el.getAttribute('color'));if(c&&c[0]===1&&c[1]===2)add.tc=String(c[2]);
+  const h=rgb(st.backgroundColor);if(h&&h[0]===1&&h[1]===3)add.hl=String(h[2]);
+  const z=FSZ[(st.fontSize||el.getAttribute('size')||'').trim()];if(z)add.fs=z;
+  if(!['SPAN','FONT'].includes(el.tagName)){el.removeAttribute('style');continue}
+  if(el.tagName==='FONT'){const sp=document.createElement('span');while(el.firstChild)sp.appendChild(el.firstChild);el.replaceWith(sp);el=sp}
+  el.removeAttribute('style');el.removeAttribute('color');el.removeAttribute('size');
+  const keep=[...el.classList].filter(x=>PRCLS.test(x)&&!Object.keys(add).some(k=>x.startsWith(k+'-')));
+  for(const [k,v] of Object.entries(add)){keep.push(k+'-'+v);for(const d of [...el.querySelectorAll(`span[class*="${k}-"]`)]){[...d.classList].forEach(x=>x.startsWith(k+'-')&&d.classList.remove(x));if(!d.classList.length)unwrap(d)}}
+  el.className=keep.join(' ');if(Object.values(add).includes('0'))marks.push(el);else if(!keep.length)unwrap(el)}
+ /* "default"/"none"/"normal": lift those words out of any surrounding color, highlight or size */
+ for(const m of marks){for(const k of ['tc','hl','fs']){if(!m.classList.contains(k+'-0'))continue;let A;
+   while((A=m.parentElement?.closest(`span[class*="${k}-"]`))&&root.contains(A)){let node=m;
+    while(node.parentNode!==A.parentNode){const p=node.parentNode,after=p.cloneNode(false);let x=node.nextSibling;while(x){const nx=x.nextSibling;after.appendChild(x);x=nx}
+     const w=p===A?(()=>{const o=[...A.classList].filter(c=>!c.startsWith(k+'-'));if(!o.length)return null;const sp=document.createElement('span');sp.className=o.join(' ');return sp})():p.cloneNode(false);
+     if(w){while(node.firstChild)w.appendChild(node.firstChild);node.appendChild(w)}
+     p.after(node);node.after(after);if(!after.childNodes.length)after.remove();if(!p.childNodes.length)p.remove()}}
+   m.classList.remove(k+'-0')}
+  if(!m.classList.length&&m.isConnected)unwrap(m)}
+ root.normalize()}
 function prLinkDlg(){const sel=prRange?prRange.toString():'';
  prDlg(`<h2>Link to…</h2><input id="lkQ" type="search" placeholder="Search herbs, crystals, spells, pages and sources" aria-label="Search your Grimoire"><div id="lkR" class="pklist"></div><div class="row"><button class="ghost" data-close>Cancel</button></div>`);
  const draw=()=>{const q=$('lkQ').value.trim().toLowerCase(),r=prCatalog().filter(x=>!(x[0]==='page'&&x[1]===PR.ed?.id)&&(!q||x[2].toLowerCase().includes(q)))
@@ -2957,7 +3040,7 @@ $('rdFindL').addEventListener('click',e=>{const b=e.target.closest('[data-cfi],[
  (b.dataset.cfi?BK.view.goTo(b.dataset.cfi):BK.view.goTo(+b.dataset.pg)).catch(()=>{})});
 $('rdSl').addEventListener('change',e=>{BK.view?.goToFraction(+e.target.value/1000)});
 $('rdPrev').onclick=()=>BK.view?.goLeft();$('rdNext').onclick=()=>BK.view?.goRight();
-window.__bk={SRC,BK,bkChrome,get R(){return R},get cur(){return cur},get RM(){return RM}};addEventListener('pagehide',()=>bkPutPos());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')bkPutPos()});
+window.__bk={SRC,BK,bkChrome,PR,get R(){return R},get cur(){return cur},get RM(){return RM}};addEventListener('pagehide',()=>bkPutPos());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')bkPutPos()});
 /* editing */
 SRC.openEd=(h={})=>{SRC.ed=h.id?JSON.parse(JSON.stringify(h)):{type:'source',media:'book',status:'done',rating:0,...h};SRC.nw=[];ls.set(SRDK,SRC.ed);
  if(location.hash==='#source-edit')SRC.fill();else location.hash='source-edit';scrollTo(0,0)};
