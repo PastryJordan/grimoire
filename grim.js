@@ -83,7 +83,11 @@ async function gh(path,o={}){const c=cfg();const h={Authorization:'Bearer '+c.to
  if(o.body)h['Content-Type']='application/json';
  const r=await fetch(API+path,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined,cache:'no-store'});
  if(o.raw)return r;
- if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;try{e.detail=(await r.json()).message}catch{}throw e}
+ if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;try{e.detail=(await r.json()).message}catch{}
+  /* GitHub's anti-spam limits (too many uploads in a minute or an hour) come back as 403 or 429 */
+  const ra=+r.headers.get('retry-after')||0,rem=r.headers.get('x-ratelimit-remaining'),rs=+r.headers.get('x-ratelimit-reset')||0;
+  if((r.status===403||r.status===429)&&(ra||rem==='0'||/rate limit|abuse/i.test(e.detail||''))){e.rate=true;e.wait=ra||(rem==='0'&&rs?Math.max(5,rs-Date.now()/1000):60)}
+  throw e}
  return r.status===204?null:r.json()}
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function blobSha(bytes){const head=enc.encode('blob '+bytes.length+'\0'),all=new Uint8Array(head.length+bytes.length);all.set(head);all.set(bytes,head.length);return hex(await crypto.subtle.digest('SHA-1',all))}
@@ -123,18 +127,22 @@ async function syncOnce(){const c=cfg();if(!c)return;if(!navigator.onLine){stSet
   const dirty=[...MEM.values()].filter(r=>r.dirty),phD=(await all('photos')).filter(p=>p.dirty);
   if(dirty.length||phD.length){
    stSet({msg:`Saving ${dirty.length+phD.length} change${dirty.length+phD.length===1?'':'s'} to GitHub…`});
-   const entries=[],donePh=[];let n=0;
-   await pool(phD,3,async p=>{const path='photos/'+encodeURIComponent(p.id)+'.jpg';
+   /* photos go up in rounds of 40, each saved as its own commit, at a pace GitHub's limits allow;
+      if GitHub still says "slow down", what's uploaded so far is saved and the rest resumes later */
+   const entries=[],donePh=[],batch=phD.slice(0,40);let n=0,limited=0,lastT=0;
+   await pool(batch,2,async p=>{if(limited)return;const path='photos/'+encodeURIComponent(p.id)+'.jpg';
     if(p.gone){if(rPh.has(p.id))entries.push({path,mode:'100644',type:'blob',sha:null});donePh.push(p);return}
-    const b=await gh(`/repos/${c.repo}/git/blobs`,{method:'POST',body:{content:await b64(p.blob),encoding:'base64'}});entries.push({path,mode:'100644',type:'blob',sha:b.sha});donePh.push(p);
-    stSet({msg:`Uploading photos… ${++n} of ${phD.length}`})});
-   const sent=[];
-   for(const r of dirty){const path='docs/'+encodeURIComponent(r.id)+'.json';
+    const gap=lastT+800-Date.now();lastT=Math.max(Date.now(),lastT+800);if(gap>0)await new Promise(r=>setTimeout(r,gap));
+    try{const b=await gh(`/repos/${c.repo}/git/blobs`,{method:'POST',body:{content:await b64(p.blob),encoding:'base64'}});entries.push({path,mode:'100644',type:'blob',sha:b.sha});donePh.push(p)}
+    catch(e){if(e.rate){limited=Math.max(limited,e.wait||60);return}throw e}
+    stSet({msg:`Uploading photos… ${phD.length- ++n} to go`})});
+   const morePh=donePh.length<phD.length,sent=[];
+   for(const r of (morePh?[]:dirty)){const path='docs/'+encodeURIComponent(r.id)+'.json';
     if(!r.d){if(rDocs.has(r.id))entries.push({path,mode:'100644',type:'blob',sha:null});sent.push({r,t:r.t,sha:null});continue}
     const s=ser(r.d,r.t);entries.push({path,mode:'100644',type:'blob',content:s});sent.push({r,t:r.t,sha:await blobSha(enc.encode(s))})}
    if(entries.length){
     const nt=await gh(`/repos/${c.repo}/git/trees`,{method:'POST',body:{base_tree:cm.tree.sha,tree:entries}});
-    const nc=await gh(`/repos/${c.repo}/git/commits`,{method:'POST',body:{message:`Sync from ${device()}: ${dirty.length} entr${dirty.length===1?'y':'ies'}${phD.length?`, ${phD.length} photo${phD.length===1?'':'s'}`:''}`,tree:nt.sha,parents:[head]}});
+    const nc=await gh(`/repos/${c.repo}/git/commits`,{method:'POST',body:{message:`Sync from ${device()}: ${sent.length} entr${sent.length===1?'y':'ies'}${donePh.length?`, ${donePh.length} photo${donePh.length===1?'':'s'}`:''}`,tree:nt.sha,parents:[head]}});
     try{await gh(`/repos/${c.repo}/git/refs/heads/${br}`,{method:'PATCH',body:{sha:nc.sha,force:false}})}
     catch(e){if(e.status===422||e.status===409){await kv.set('head',null);return 'retry'}throw e}
     await kv.set('head',nc.sha)}else await kv.set('head',head);
@@ -142,11 +150,15 @@ async function syncOnce(){const c=cfg();if(!c)return;if(!navigator.onLine){stSet
    for(const {r,t,sha} of sent){const cur=MEM.get(r.id);if(!cur||cur.t!==t)continue;if(sha){cur.sha=sha;cur.dirty=false;up.push(cur)}else{MEM.delete(r.id);rm.push(r.id)}}
    await putMany('docs',up);await delMany('docs',rm);
    for(const p of donePh){const cur=await get('photos',p.id);if(!cur)continue;if(cur.gone)await del('photos',p.id);else await put('photos',{...cur,dirty:false,remote:true})}
+   if(limited){countPending();stSet({state:'syncing',msg:`GitHub asked for a breather. ${phD.length-donePh.length} photos left; carrying on in ${limited<90?Math.ceil(limited)+' seconds':Math.ceil(limited/60)+' minutes'}.`,prog:null});soon(limited*1000+3000);return}
+   if(morePh){countPending();soon(1500);return 'retry'}
   }else await kv.set('head',head);
   if(!synced){synced=true;localStorage.setItem('grim-synced','1');emit()}
   countPending();const now=Date.now();localStorage.setItem('grim-last',now);stSet({state:'ok',last:now,msg:'',prog:null});
   prefetch(rPh);
- }catch(e){console.error(e);const bad=e.status===401||e.status===403||e.status===404;
+ }catch(e){console.error(e);
+  if(e.rate){const w=e.wait||60;stSet({state:'syncing',msg:`GitHub asked for a breather. Carrying on in ${w<90?Math.ceil(w)+' seconds':Math.ceil(w/60)+' minutes'}.`,prog:null});soon(w*1000+3000);return}
+  const bad=e.status===401||e.status===403||e.status===404;
   stSet({state:bad?'auth':'error',msg:bad?'GitHub refused the key. Check it in Sync settings.':'Couldn’t reach GitHub. Your changes are safe on this device.',prog:null})}}
 
 /* keep photos on the device so they work offline */
