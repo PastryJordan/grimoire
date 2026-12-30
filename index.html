@@ -470,6 +470,8 @@ a.gl[href]:hover{color:var(--acc)}.gl.dead{text-decoration-style:dashed;opacity:
 .sb{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;margin-top:6px;background:var(--well);color:var(--soft)}
 .sb::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
 .sb.safe{color:#7fd08f}.sb.caution{color:#f0c04a}.sb.toxic{color:#ff8a70}
+.wpbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:12px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--well);font-size:14px;line-height:1.4}
+.wpbar span{flex:1 1 220px}.wpprog{flex:1 1 100%;order:3;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--acc) var(--p),var(--line) 0)}
 .hempty{padding:28px;border:1px dashed var(--line);border-radius:14px;color:var(--soft);text-align:center;margin-top:12px}
 .hprof{display:grid;gap:18px;padding-bottom:48px}
 .hbar{justify-content:space-between}
@@ -1795,6 +1797,34 @@ const flat=o=>Object.entries(o||{}).flatMap(([k,v])=>['id','photos','type','crea
 function fillSel(id,label,vals){const el=$(id),v=el.value;el.innerHTML=`<option value="">${label}</option>`+vals.map(x=>`<option value="${esc(x)}">${esc(cap1(x))}</option>`).join('');el.value=vals.includes(v)?v:''}
 const IDX=[];
 const picsOf=h=>[...(h.photos||[]),...(h.steps||[]).flatMap(x=>x.photos||[])];
+/* one-time photo fill: photos picked from Wikipedia are noted on each item as `wp`; the device downloads,
+   shrinks and stores them (the cloud can't, Wikimedia throttles it), with a credit line for each */
+const WP={run:null,done:0,total:0,fail:0,stop:false},sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function wpBar(o,c,P){const todo=o.items.filter(h=>h.wp&&!(h.photos||[]).length);let el=$(P+'Wp');const mine=WP.run===o;
+ if(!todo.length&&!mine){el?.remove();return}
+ if(!el){el=document.createElement('div');el.id=P+'Wp';el.className='wpbar';$(P+'Count').after(el);
+  el.addEventListener('click',e=>{if(e.target.closest('[data-wpgo]'))wpRun(o);else if(e.target.closest('[data-wpstop]'))WP.stop=true})}
+ el.innerHTML=mine?`<span>📷 Adding photos… ${WP.done} of ${WP.total}${WP.fail?` · ${WP.fail} skipped`:''}</span><i class="wpprog" style="--p:${WP.total?Math.round(WP.done/WP.total*100):0}%"></i><button type="button" class="ghost sm" data-wpstop>Pause</button>`
+  :`<span>📷 Photos from Wikipedia are matched and ready for <b>${todo.length}</b> ${todo.length===1?c.one:c.many}. Takes a few minutes; keep the app open.</span><button type="button" class="pri sm" data-wpgo>Add photos</button>`}
+async function wpRun(o){if(WP.run)return;if(!navigator.onLine){toast('You’re offline. Try again when you’re connected.');return}
+ const todo=o.items.filter(h=>h.wp&&!(h.photos||[]).length);Object.assign(WP,{run:o,done:0,total:todo.length,fail:0,stop:false});o.draw();
+ const cred={},files=[...new Set(todo.map(h=>h.wp.file).filter(Boolean))];
+ for(let i=0;i<files.length&&!WP.stop;i+=50){try{const u='https://en.wikipedia.org/w/api.php?'+new URLSearchParams({action:'query',titles:files.slice(i,i+50).map(f=>'File:'+f).join('|'),prop:'imageinfo',iiprop:'extmetadata',format:'json',formatversion:'2',origin:'*'});
+  const d=await (await fetch(u)).json();const strip=v=>{const t=document.createElement('template');t.innerHTML=v||'';return t.content.textContent.replace(/\s+/g,' ').trim()};
+  for(const p of d.query?.pages||[]){const m=p.imageinfo?.[0]?.extmetadata||{},a=strip(m.Artist?.value).slice(0,80),l=strip(m.LicenseShortName?.value);cred[p.title.slice(5).replace(/ /g,'_')]=[a,l].filter(Boolean).join(', ')}}catch{}}
+ const small=async b=>{const bm=await createImageBitmap(b),k=Math.min(1,600/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);bm.close?.();
+  return new Promise((ok,no)=>cv.toBlob(x=>x?ok(x):no(new Error('encode')),'image/jpeg',.8))};
+ let q=[...todo],last=0;
+ const one=async h=>{let b=null;for(let a=0;a<4&&!b;a++){try{const r=await fetch(h.wp.img,{mode:'cors'});if(r.ok)b=await r.blob();else if(r.status===429||r.status>=500)await sleep(3000*(a+1));else break}catch{await sleep(2000)}}
+  if(!b){WP.fail++;return}
+  try{const cur=o.items.find(x=>x.id===h.id)||h;if((cur.photos||[]).length)return;const r=await assets.upload(await small(b),{type:'image/jpeg'});upURL.set(r.id,r.url);
+   const f=(h.wp.file||'').replace(/ /g,'_'),{wp,...rest}=cur;
+   await o.put({...rest,photos:[r.id],credits:{...(cur.credits||{}),[r.id]:{t:(cred[f]?cred[f]+' · ':'')+'Wikimedia Commons',u:f?'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(f):''}}})}
+  catch(err){WP.fail++;if(err?.code==='quota_or_state'){WP.stop=true;toast('Photo storage is full.')}}};
+ const worker=async()=>{while(q.length&&!WP.stop&&navigator.onLine){await one(q.shift());WP.done++;if(Date.now()-last>400){last=Date.now();o.draw()}}};
+ await Promise.all([worker(),worker(),worker()]);
+ const left=o.items.filter(h=>h.wp&&!(h.photos||[]).length).length;WP.run=null;o.draw();
+ toast(WP.stop||!navigator.onLine?`Paused. ${left} still to go; tap Add photos to carry on.`:`Added ${WP.done-WP.fail} ${WP.done-WP.fail===1?"photo":"photos"}.${WP.fail?` ${WP.fail} couldn’t download; tap Add photos to retry them.`:''}`)}
 function codex(c){
  const P=c.P,o={c,items:ls.get(c.lsK,[]),ed:null,nw:[]};IDX.push(o);
  const pl=n=>n===1?c.one:c.many,F=c.filters.map((f,i)=>({...f,id:P+'F'+i})),fields=()=>[...document.querySelectorAll(`#v_${P}E [data-f]`)];
@@ -1843,6 +1873,7 @@ function codex(c){
   list.sort(O==='new'?(a,b)=>(b.created||0)-(a.created||0):O==='ed'?(a,b)=>(b.updated||0)-(a.updated||0):(a,b)=>nm(a).localeCompare(nm(b)));
   const filt=terms.length||FV.some(Boolean)||S;$(P+'Clr').hidden=!filt;
   $(P+'Count').textContent=H.length?(filt?`${list.length} of ${H.length} ${c.many}`:`${H.length} ${pl(H.length)} in your ${c.home}`):'';
+  wpBar(o,c,P);
   const card=h=>{const ph=(h.photos||[])[0],lv=h.safety?.level,us=splitL(h.magic?.uses).slice(0,3),mm=c.cardMeta.map(f=>gp(h,f)).filter(Boolean).join(' · '),sub=gp(h,c.sub);
    return `<a class="hcard" href="#${c.one}/${esc(h.id)}"><div class="hpic">${ph?`<img src="${esc(photoURL(ph))}" alt="" loading="lazy">`:c.icon}</div><div><b>${esc(h.name||'Unnamed '+c.one)}</b>${sub?`<i>${esc(String(sub).split(/ \(| ·/)[0])}</i>`:''}${mm?`<div class="hm">${esc(mm)}</div>`:''}${c.safe.length?`<span class="sb ${lv||''}">${lv?SLV[lv]:'Safety not noted'}</span>`:(c.badge?c.badge(h):'')}${us.length?`<div class="tags">${us.map(u=>`<span>${esc(u)}</span>`).join('')}</div>`:''}</div></a>`};
   const L=h=>{const ch=(h.name||'#').trim().charAt(0).toUpperCase();return /[A-Z]/.test(ch)?ch:'#'};
