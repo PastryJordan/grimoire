@@ -391,6 +391,7 @@ body.prdrag{-webkit-user-select:none;user-select:none}
 .book h1{font:clamp(32px,5vw,46px)/1.1 Marcellus,serif;margin:0 0 14px}
 .pmeta{color:var(--soft);font-size:14px;margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pmeta .sb{margin:0}
 .prevn{font-style:italic;color:var(--soft);border-left:3px solid var(--ch,var(--acc));padding:4px 0 4px 12px;margin:16px 0 0}
+.phcred{margin:6px 2px 0;font-size:11.5px;line-height:1.35;color:var(--soft);opacity:.8}.phcred a{color:inherit}
 .bookbody{margin-top:28px;font:18px/1.7 Georgia,'Iowan Old Style','Palatino Linotype',serif;overflow-wrap:break-word}
 .bookbody h2{font:28px/1.2 Marcellus,serif;margin:1.3em 0 .4em}.bookbody h3{font:21px/1.25 Marcellus,serif;margin:1.2em 0 .3em}
 .bookbody>:first-child{margin-top:0}
@@ -1875,7 +1876,7 @@ function codex(c){
   const sub=gp(h,c.sub);
   $(P+'Prof').innerHTML=`<div class="hprof">
    <div class="row hbar">${back}<div class="row">${c.actions?c.actions(h):''}<button class="${c.actions?'ghost':'pri'}" data-edit="1">Edit</button></div></div>
-   <div class="hhead"><div class="hcover">${ph[0]?`<img src="${esc(photoURL(ph[0]))}" alt="${esc(h.name)}" data-big="1">`:`<div class="nophoto">${c.icon}<span>No photo yet</span></div>`}</div>
+   <div class="hhead"><div class="hcover">${ph[0]?`<img src="${esc(photoURL(ph[0]))}" alt="${esc(h.name)}" data-big="1">`:`<div class="nophoto">${c.icon}<span>No photo yet</span></div>`}${ph[0]&&h.credits?.[ph[0]]?`<p class="phcred">Photo: ${h.credits[ph[0]].u?`<a href="${esc(h.credits[ph[0]].u)}" target="_blank" rel="noopener">${esc(h.credits[ph[0]].t)}</a>`:esc(h.credits[ph[0]].t)}</p>`:''}</div>
     <div class="htitle"><h2>${esc(h.name||'Unnamed '+c.one)}</h2>${sub?`<p class="lat${c.subItalic?'':' up'}">${esc(sub)}</p>`:''}${dl(c.head)}${c.headTags&&splitL(gp(h,c.headTags)).length?`<div class="tags" style="margin-top:14px">${splitL(gp(h,c.headTags)).map(u=>`<button type="button" class="chipb" data-use="${esc(u.toLowerCase())}">${esc(u)}</button>`).join('')}</div>`:''}</div></div>
    ${c.safe.length?`<section class="safe-panel ${lv||''}"><h3>Safety <span class="sb ${lv||''}">${lv?SLV[lv]:'Not noted'}</span></h3>${dl(c.safe)||`<p class="note" style="margin:8px 0 0">No safety notes yet. Worth adding before you work with it.</p>`}</section>`:''}
    <div class="hsecs">${secs}</div>
