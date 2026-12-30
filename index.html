@@ -475,6 +475,26 @@ a.gl[href]:hover{color:var(--acc)}.gl.dead{text-decoration-style:dashed;opacity:
 .wpbar span{flex:1 1 220px}
 .wpgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.wpgrid button{padding:0;border-radius:12px;overflow:hidden;aspect-ratio:1;background:var(--well);border:3px solid transparent}
 .wpgrid button.on{border-color:var(--acc)}.wpgrid button.bad{display:none}.wpgrid img{width:100%;height:100%;object-fit:cover;display:block}.wpprog{flex:1 1 100%;order:3;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--acc) var(--p),var(--line) 0)}
+body.shopon{overflow:hidden}.shopbtn{margin-left:auto;white-space:nowrap}.shopbtn span:empty{display:none}
+.shopwrap{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.shopbg{position:absolute;inset:0;background:#0008;backdrop-filter:blur(2px)}
+.shoppanel{position:relative;width:min(560px,100%);max-height:82vh;overflow:auto;background:#fbf6ea;color:#2b2418;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #0007;animation:shopup .22s ease-out}
+@media(min-width:700px){.shopwrap{align-items:center}.shoppanel{border-radius:22px}}
+@keyframes shopup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.shophd{display:flex;align-items:center;gap:10px;margin-bottom:10px}.shophd h2{margin:0;font-size:22px;color:#2b2418;flex:1}
+.shoppanel .ghost{color:#2b2418;border-color:#d8ccb2;background:transparent}
+.shopadd{display:flex;gap:8px;margin-bottom:8px}.shopadd input{flex:1;background:#fff;color:#2b2418;border:1px solid #d8ccb2;border-radius:12px;padding:10px 12px;font-size:16px}
+.shopl{list-style:none;margin:0;padding:0}.shopl li{display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:1px solid #eadfc8}
+.shopl li:last-child{border-bottom:0}
+.shopck{flex:none;width:26px;height:26px;border-radius:7px;border:2px solid #8a7a5c;background:#fff;display:grid;place-items:center;padding:0;min-height:0;cursor:pointer}
+.shopck::after{content:'';width:12px;height:7px;border:solid #fff;border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px);opacity:0}
+.shopl li.done .shopck{background:#6c8b5a;border-color:#6c8b5a}.shopl li.done .shopck::after{opacity:1}
+.shoptx{flex:1;min-width:0;font-size:17px;line-height:1.3;outline:none;padding:4px 0;word-break:break-word}
+.shoptx small{display:block;font-size:12.5px;color:#8a7a5c}
+.shopl li.done .shoptx{color:#9a8f78;text-decoration:line-through}
+.shopx{flex:none;width:32px;height:32px;min-height:0;padding:0;border:0;background:transparent;color:#a3967b;font-size:20px;cursor:pointer}
+.shopdh{display:flex;align-items:center;gap:8px;margin:14px 0 4px;color:#8a7a5c;font-size:14px}.shopdh button{background:transparent;border:0;color:#8a7a5c;padding:4px 0;min-height:0;font:inherit;cursor:pointer}.shopdh .sp{flex:1}
+.shopempty{color:#8a7a5c;text-align:center;padding:18px 0;margin:0}
 .hempty{padding:28px;border:1px dashed var(--line);border-radius:14px;color:var(--soft);text-align:center;margin-top:12px}
 .hprof{display:grid;gap:18px;padding-bottom:48px}
 .hbar{justify-content:space-between}
@@ -881,7 +901,7 @@ body.medon{overflow:hidden}
   <div class="bknag" id="hKey" hidden><span aria-hidden="true">🔑</span><div><b id="hKeyT"></b><small id="hKeyS"></small></div><a class="btn pri sm" id="hKeyGo" href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">Renew on GitHub</a><button type="button" class="ghost sm" id="hKeyN">Paste new key</button><button type="button" class="ghost sm" id="hKeyL">Later</button></div>
   <div class="bknag" id="hBk" hidden><span aria-hidden="true">🗝️</span><div><b id="hBkT"></b><small id="hBkS"></small></div><button type="button" class="pri sm" id="hBkGo">Back up now</button><button type="button" class="ghost sm" id="hBkL">Later</button></div>
   <section class="pad" aria-labelledby="padH">
-    <div class="padhd"><h2 id="padH">Scratch pad</h2><span class="padst" id="padSt" aria-live="polite"></span><button type="button" class="ghost sm" id="padClr" hidden>Clear</button></div>
+    <div class="padhd"><h2 id="padH">Scratch pad</h2><span class="padst" id="padSt" aria-live="polite"></span><button type="button" class="ghost sm shopbtn" id="shopOpen" aria-label="Shopping list">🛒 <span id="shopN"></span></button><button type="button" class="ghost sm" id="padClr" hidden>Clear</button></div>
     <textarea id="pad" aria-labelledby="padH" placeholder="A note, a prompt, a reminder for later…" spellcheck="true"></textarea>
   </section>
   <div class="tiles">
@@ -1188,6 +1208,11 @@ body.medon{overflow:hidden}
     <div class="row"><button class="pri" id="dtESave"></button><button class="ghost" id="dtECancel">Cancel</button><span class="sp"></span><button class="ghost danger" id="dtEDel" hidden></button></div>
   </div>
 </section>
+<div class="shopwrap" id="shop" hidden><div class="shopbg" data-shopx></div><div class="shoppanel" role="dialog" aria-modal="true" aria-labelledby="shopH">
+  <div class="shophd"><h2 id="shopH">🛒 Shopping list</h2><button type="button" class="ghost sm" data-shopx aria-label="Close">Done</button></div>
+  <form class="shopadd" id="shopF"><input id="shopIn" placeholder="Add an item…" autocomplete="off" enterkeyhint="done" aria-label="New item"><button class="pri sm" type="submit">Add</button></form>
+  <ul class="shopl" id="shopL"></ul>
+  <div id="shopDone"></div></div></div>
 <datalist id="dlPan"><option>Greek</option><option>Roman</option><option>Norse</option><option>Celtic (Irish)</option><option>Celtic (Welsh)</option><option>Gaulish</option><option>Egyptian</option><option>Slavic</option><option>Mesopotamian</option><option>Folk / family</option><option>Christian folk</option><option>Wiccan</option></datalist>
 <datalist id="dlSpS"></datalist>
 <datalist id="dlEl"><option>Fire</option><option>Water</option><option>Air</option><option>Earth</option><option>Spirit</option></datalist>
@@ -2168,6 +2193,8 @@ const usedIn=h=>{const n=(h.name||'').trim().toLowerCase();if(n.length<3)return 
  return sp.length?`<div class="tags">${sp.map(x=>`<a class="chiplink" href="#spell/${esc(x.id)}">${esc(x.name)}</a>`).join('')}</div>`:''};
 HERBS.c.secs.splice(HERBS.c.secs.findIndex(x=>x.t==='My notes'),0,{k:'html',t:'Used in spells',fn:usedIn});
 CRYS.c.secs.splice(CRYS.c.secs.findIndex(x=>x.t==='My notes'),0,{k:'html',t:'Used in spells',fn:usedIn});
+for(const o of [HERBS,CRYS]){o.c.actions=h=>`<button class="ghost" data-shop="1">🛒 Add to list</button>`;const prev=o.c.onClick;
+ o.c.onClick=(e,h)=>{if(h&&e.target.closest('button[data-shop]')){shopAdd([{t:h.name}],h.name);return true}return prev?prev(e,h):false}}
 
 const SPELLS=codex({P:'sw',key:'spells',one:'spell',many:'spells',type:'spell',title:'Spellbook',home:'spellbook',icon:CANDLE,
  lsK:'grimoire-spells-v1',seedK:'grimoire-spells-seeded',draftK:'grimoire-spell-draft-v1',meta:'meta-spells-seeded',seed:[],
@@ -2175,7 +2202,7 @@ const SPELLS=codex({P:'sw',key:'spells',one:'spell',many:'spells',type:'spell',t
  filters:[{f:'tags',label:'Any intention'},{f:'timing.moon',label:'Any moon phase'},{f:'timing.days',label:'Any day'},{f:'difficulty',label:'Any level'}],
  head:[['difficulty','Level'],['duration','Time needed'],['origin','Tradition']],safe:[],
  badge:h=>{const n=(h.ingredients||[]).filter(x=>x.item).length,st=(h.steps||[]).filter(x=>x.text).length,c=castsOf(h.id).length;return `<span class="sb">${n} ingredient${n===1?'':'s'} · ${st} step${st===1?'':'s'}${c?` · cast ${c}×`:''}</span>`},
- actions:h=>`<button class="pri" data-cast="1">Cast spell</button>`,
+ actions:h=>`${(h.ingredients||[]).some(x=>(x.item||'').trim())?'<button class="ghost" data-shop="1">🛒 Add to list</button>':''}<button class="pri" data-cast="1">Cast spell</button>`,
  headTags:'tags',
  secs:[{k:'html',t:'Best timing',fn:timingHTML},{k:'html',t:'Ingredients & tools',fn:ingHTML},{t:'Before you begin',f:'prep'},
   {k:'html',t:'Steps',fn:stepsHTML,wide:1},{t:'Closing & disposal',f:'closing'},{t:'Cautions',f:'warnings'},{k:'html',t:'Cast log',fn:logHTML,wide:1},
@@ -2184,6 +2211,7 @@ const SPELLS=codex({P:'sw',key:'spells',one:'spell',many:'spells',type:'spell',t
  beforeSave:h=>{h.ingredients=(h.ingredients||[]).filter(x=>(x.item||'').trim()||(x.qty||'').trim());h.steps=(h.steps||[]).filter(x=>(x.text||'').trim()||(x.photos||[]).length).map(({_up,...x})=>x)},
  onFill:()=>{drawIng();drawSteps()},
  onClick:(e,h)=>{if(!h)return false;if(e.target.closest('button[data-cast]')){startCast(h);return true}
+  if(e.target.closest('button[data-shop]')){const ing=(h.ingredients||[]).filter(x=>(x.item||'').trim());shopAdd(ing.map(x=>({t:x.item.trim(),q:x.qty||'',src:h.name})),`${ing.length} ingredient${ing.length===1?'':'s'} for ${h.name}`);return true}
   const l=e.target.closest('button[data-castlog]');if(l){openId=l.dataset.castlog;location.hash='journal';return true}return false}});
 function drawIng(){const ed=SPELLS.ed;if(!ed)return;$('swIng').innerHTML=ed.ingredients.map((x,i)=>`<div class="ingrow"><input data-ii="${i}" data-k="qty" placeholder="Amount" aria-label="Amount" value="${esc(x.qty)}"><input data-ii="${i}" data-k="item" placeholder="Ingredient" aria-label="Ingredient" value="${esc(x.item)}"><input data-ii="${i}" data-k="note" placeholder="Note (optional)" aria-label="Note" value="${esc(x.note)}"><button type="button" class="ghost" data-irm="${i}" aria-label="Remove ingredient">×</button></div>`).join('')}
 function drawSteps(){const ed=SPELLS.ed;if(!ed)return;$('swSteps').innerHTML=ed.steps.map((x,i)=>`<div class="steprow"><div class="stn">${i+1}</div><div>
@@ -3843,7 +3871,7 @@ function grimDlg(){const n=(a)=>a.length,pc=PR.count?.()??0,mine=h=>String(h.not
 let ALLDOCS=null,BKMETA=null;
 const BKID='meta-backup',BKLK='grimoire-backup',BKSK='grimoire-backup-snooze';
 const bkInfo=()=>BKMETA||ls.get(BKLK,{});
-const bkDocs=()=>mode==='db'&&ALLDOCS?ALLDOCS.filter(x=>x&&x.id&&x.id!==BKID):[...R,...IDX.flatMap(o=>o.items),{id:PADID,type:'scratch',text:PAD.text,updated:Date.now()}];
+const bkDocs=()=>mode==='db'&&ALLDOCS?ALLDOCS.filter(x=>x&&x.id&&x.id!==BKID):[...R,...IDX.flatMap(o=>o.items),{id:PADID,type:'scratch',text:PAD.text,updated:Date.now()},{id:SHOPID,type:'shop',items:SHOP.items,updated:Date.now()}];
 function bkPhotoIds(docs){const s=new Set(),add=v=>{if(typeof v==='string'&&v&&!v.startsWith('data:'))s.add(v)};
  const walk=x=>{if(Array.isArray(x))x.forEach(walk);else if(x&&typeof x==='object')for(const [k,v] of Object.entries(x)){if(k==='photos'&&Array.isArray(v))v.forEach(add);else if(k==='cover')add(v);else if(k==='body'&&typeof v==='string')for(const m of v.matchAll(/data-ph="([^"]+)"/g))add(m[1]);else walk(v)}};
  walk(docs);return [...s]}
@@ -3853,7 +3881,7 @@ async function bkMake(pics,prog){const docs=bkDocs(),out={app:'the-grimoire',v:1
  if(pics){const ids=bkPhotoIds(docs);let i=0;for(const id of ids){prog(++i,ids.length);try{const r=await fetch(photoURL(id));if(r.ok)out.photos[id]=await blobData(await r.blob())}catch{}}}
  return JSON.stringify(out)}
 async function bkMark(patch){const m={...bkInfo(),...patch,id:BKID,type:'meta'};BKMETA=m;ls.set(BKLK,m);if(mode==='db'){try{await db.doc(path+'/'+BKID).set(m)}catch{}}}
-const bkDocKind=d=>Array.isArray(d.cards)||['note','runes','cast'].includes(d.type)?'R':d.type==='scratch'?'pad':IDX.find(o=>o.c.type===d.type)?'idx':d.type==='meta'?'meta':'other';
+const bkDocKind=d=>Array.isArray(d.cards)||['note','runes','cast'].includes(d.type)?'R':d.type==='scratch'?'pad':d.type==='shop'?'shop':IDX.find(o=>o.c.type===d.type)?'idx':d.type==='meta'?'meta':'other';
 async function bkRestore(data,how,prog){const cur=new Map(bkDocs().map(x=>[x.id,x]));
  let todo=(data.docs||[]).filter(d=>d&&d.id&&d.id!==BKID).filter(d=>{const c=cur.get(d.id);if(!c)return true;if(how==='missing'||d.type==='meta')return false;return (d.updated||0)>(c.updated||0)});
  const map={};const ids=bkPhotoIds(todo).filter(id=>data.photos?.[id]);let pi=0;
@@ -3864,7 +3892,7 @@ async function bkRestore(data,how,prog){const cur=new Map(bkDocs().map(x=>[x.id,
   try{await Promise.all(Array.from({length:4},worker))}finally{BULK=false}await bkMark({restored:Date.now()});return {n:todo.length-fail,ph:Object.keys(map).length,fail}}
  for(const d of todo){const kd=bkDocKind(d);if(kd==='R'){const i=R.findIndex(x=>x.id===d.id);if(i>=0)R[i]=d;else R.push(d)}
   else if(kd==='idx'){const o=IDX.find(o=>o.c.type===d.type),i=o.items.findIndex(x=>x.id===d.id);if(i>=0)o.items[i]=d;else o.items.push(d)}
-  else if(kd==='pad'){PAD.text=d.text||'';ls.set(PADK,{text:PAD.text})}}
+  else if(kd==='pad'){PAD.text=d.text||'';ls.set(PADK,{text:PAD.text})}else if(kd==='shop'){SHOP.items=d.items||[];ls.set(SHOPK,{items:SHOP.items});SHOP.badge()}}
  ls.set(LK,R);for(const o of IDX)ls.set(o.c.lsK,o.items);drawJournal();drawPatterns();for(const o of IDX)o.redraw();drawHome();
  return {n:todo.length,ph:Object.keys(map).length,fail:0}}
 const bkWhen=t=>t?new Date(t).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'}):'never';
@@ -3925,6 +3953,39 @@ $('hBook').addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if
 let tt;
 function toast(t,undo){$('toastT').textContent=t;$('toastB').hidden=!undo;$('toast').hidden=false;
  $('toastB').onclick=()=>{$('toast').hidden=true;undo&&undo()};clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,undo?6000:2500)}
+
+/* ---------- shopping list (opens from the scratch pad; herbs, crystals and spells can add to it) ---------- */
+const SHOPK='grimoire-shopping',SHOPID='shopping-list';
+const SHOP={items:ls.get(SHOPK,{items:[]}).items||[],t:0,dirty:false,showDone:false,
+ count(){return SHOP.items.filter(x=>!x.done).length},
+ badge(){const n=SHOP.count();$('shopN').textContent=n?n:''},
+ remote(doc){if(SHOP.dirty||!doc)return;SHOP.items=doc.items||[];ls.set(SHOPK,{items:SHOP.items});SHOP.badge();if(!$('shop').hidden)SHOP.draw()},
+ save(){SHOP.dirty=true;ls.set(SHOPK,{items:SHOP.items});SHOP.badge();clearTimeout(SHOP.t);SHOP.t=setTimeout(async()=>{
+  if(mode==='db'&&db){try{await db.doc(path+'/'+SHOPID).set({id:SHOPID,type:'shop',items:SHOP.items,updated:Date.now()})}catch{}}SHOP.dirty=false},500)},
+ has(t){const k=t.trim().toLowerCase();return SHOP.items.some(x=>!x.done&&x.t.trim().toLowerCase()===k)},
+ add(list){const added=[];for(const x of list){const t=String(x.t||'').trim();if(!t||SHOP.has(t))continue;const it={id:uid(),t,q:x.q||'',src:x.src||'',done:false,at:Date.now()};SHOP.items.unshift(it);added.push(it)}
+  if(added.length)SHOP.save();if(!$('shop').hidden)SHOP.draw();return added},
+ undoAdd(added){const ids=new Set(added.map(x=>x.id));SHOP.items=SHOP.items.filter(x=>!ids.has(x.id));SHOP.save();if(!$('shop').hidden)SHOP.draw()},
+ open(){$('shop').hidden=false;document.body.classList.add('shopon');SHOP.draw()},
+ close(){$('shop').hidden=true;document.body.classList.remove('shopon')},
+ row(x){return `<li class="${x.done?'done':''}" data-id="${esc(x.id)}"><button type="button" class="shopck" role="checkbox" aria-checked="${x.done}" aria-label="${x.done?'Uncheck':'Check'} ${esc(x.t)}"></button><div class="shoptx"><span contenteditable="true" spellcheck="true" data-ed="1">${esc(x.t)}</span>${x.q||x.src?`<small>${esc([x.q,x.src&&'for '+x.src].filter(Boolean).join(' · '))}</small>`:''}</div><button type="button" class="shopx" aria-label="Remove ${esc(x.t)}">×</button></li>`},
+ draw(){const open=SHOP.items.filter(x=>!x.done),done=SHOP.items.filter(x=>x.done);
+  $('shopL').innerHTML=open.length?open.map(SHOP.row).join(''):`<p class="shopempty">${done.length?'All checked off. ✨':'Nothing on the list yet. Add something above, or tap “Add to list” on an herb, crystal or spell.'}</p>`;
+  $('shopDone').innerHTML=done.length?`<div class="shopdh"><button type="button" data-tgl>${SHOP.showDone?'▾':'▸'} ${done.length} checked item${done.length===1?'':'s'}</button><span class="sp"></span><button type="button" data-clr>Clear checked</button></div>${SHOP.showDone?`<ul class="shopl">${done.map(SHOP.row).join('')}</ul>`:''}`:''}};
+$('shopOpen').onclick=()=>SHOP.open();
+$('shopF').addEventListener('submit',e=>{e.preventDefault();const v=$('shopIn').value.trim();if(!v)return;if(SHOP.has(v)){toast('That’s already on the list.');return}SHOP.add([{t:v}]);$('shopIn').value='';$('shopIn').focus()});
+$('shop').addEventListener('click',e=>{if(e.target.closest('[data-shopx]')){SHOP.close();return}
+ if(e.target.closest('[data-tgl]')){SHOP.showDone=!SHOP.showDone;SHOP.draw();return}
+ if(e.target.closest('[data-clr]')){const old=SHOP.items.slice();SHOP.items=SHOP.items.filter(x=>!x.done);SHOP.save();SHOP.draw();toast('Checked items cleared.',()=>{SHOP.items=old;SHOP.save();SHOP.draw()});return}
+ const li=e.target.closest('li[data-id]');if(!li)return;const it=SHOP.items.find(x=>x.id===li.dataset.id);if(!it)return;
+ if(e.target.closest('.shopck')){it.done=!it.done;it.at=Date.now();if(navigator.vibrate)navigator.vibrate(8);li.classList.toggle('done',it.done);SHOP.save();setTimeout(SHOP.draw,260)}
+ else if(e.target.closest('.shopx')){const i=SHOP.items.indexOf(it);SHOP.items.splice(i,1);SHOP.save();SHOP.draw();toast(`Removed ${it.t}.`,()=>{SHOP.items.splice(i,0,it);SHOP.save();SHOP.draw()})}});
+$('shop').addEventListener('keydown',e=>{if(e.key==='Escape')SHOP.close();if(e.key==='Enter'&&e.target.dataset.ed){e.preventDefault();e.target.blur()}});
+$('shop').addEventListener('focusout',e=>{const el=e.target;if(!el.dataset?.ed)return;const li=el.closest('li[data-id]'),it=SHOP.items.find(x=>x.id===li?.dataset.id);if(!it)return;const v=el.textContent.trim();
+ if(!v){SHOP.items=SHOP.items.filter(x=>x!==it);SHOP.save();SHOP.draw()}else if(v!==it.t){it.t=v;SHOP.save()}});
+const shopAdd=(list,what)=>{const added=SHOP.add(list);if(!added.length){toast(list.length>1?'Those are already on your shopping list.':'Already on your shopping list.');return}
+ toast(`Added ${what} to your shopping list.`,()=>SHOP.undoAdd(added))};
+SHOP.badge();
 
 /* ---------- routing ---------- */
 /* ---------- scratch pad ---------- */
@@ -4336,7 +4397,7 @@ function syncDlg(focus){const st=window.GRIM?.status()||{},se=SETS(),bd=se.bdate
    clearTimeout(t);mode='db';conn='db';
    const all=s.docs.map(x=>x.data());for(const o of IDX)o.items=all.filter(x=>x&&x.id&&x.type===o.c.type);
    METAS.clear();for(const x of all)if(x&&x.type==='meta')METAS.add(x.id);
-   PAD.remote(all.find(x=>x?.id===PADID));ALLDOCS=all;BKMETA=all.find(x=>x?.id===BKID)||null;if(!$('vHome').hidden)drawHBk();
+   PAD.remote(all.find(x=>x?.id===PADID));SHOP.remote(all.find(x=>x?.id===SHOPID));ALLDOCS=all;BKMETA=all.find(x=>x?.id===BKID)||null;if(!$('vHome').hidden)drawHBk();
    if(BULK)return;
    R=s.docs.map(x=>x.data()).filter(x=>x&&x.id&&(Array.isArray(x.cards)||x.type==='note'||x.type==='runes'||x.type==='cast')).map(x=>Array.isArray(x.cards)?x:{...x,cards:[]});
    status('Saved to your Claude account, private to you.');
