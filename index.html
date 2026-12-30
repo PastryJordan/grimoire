@@ -346,6 +346,11 @@ h1 .brand{color:inherit;text-decoration:none}
 .prideas small{color:var(--soft);font-size:12px;margin-right:2px}
 .prideas button{min-height:34px;font-size:13px;padding:0 12px;border-radius:999px;background:transparent;font-weight:600;color:var(--ink);border:1px dashed var(--line)}
 .prideas button:hover{border-color:var(--acc)}
+.prgrip{flex:none;display:grid;place-items:center;width:40px;min-height:44px;border-radius:10px;color:var(--soft);font-size:20px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;background:var(--well)}
+.prgrip:active{cursor:grabbing}
+.prrow.dragging{position:relative;z-index:3;background:var(--hov);border-radius:12px;box-shadow:0 12px 28px -10px #000c;transition:none;opacity:.97}
+.prrow.dragging .prgrip{color:var(--acc)}.prpages.dnd .prrow:not(.dragging){transition:transform .12s}
+body.prdrag{-webkit-user-select:none;user-select:none}
 .arr{display:flex;gap:4px}.arr button{min-height:36px;min-width:36px;padding:0;background:var(--well)}.arr button:disabled{opacity:.35}
 #prArr[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
 .srcsec{margin:28px 0 8px;padding:20px 18px;border-radius:16px;background:var(--panel);border:1px solid var(--line);border-top:6px solid #c9963f}
@@ -2441,7 +2446,7 @@ PR.draw=()=>{const q=$('prQ').value.trim().toLowerCase(),st=$('prS').value,pages
  $('prClr').hidden=!filt;$('prFoldAll').hidden=filt||!prCh().length;prFoldBtn();$('prArr').setAttribute('aria-pressed',String(PR.arr));$('prArr').textContent=PR.arr?'Done arranging':'Arrange';
  $('prCount').textContent=pages.length?`${pages.length} ${pages.length===1?'page':'pages'} in ${chs.length} ${chs.length===1?'chapter':'chapters'}`:'Your own book: what you believe and how you practice.';
  const arrows=(attr,id,i,n)=>PR.arr?`<span class="arr"><button type="button" ${attr}="${esc(id)}" data-d="-1" ${i?'':'disabled'} aria-label="Move up">↑</button><button type="button" ${attr}="${esc(id)}" data-d="1" ${i<n-1?'':'disabled'} aria-label="Move down">↓</button></span>`:'';
- const row=(p,i,n,sn)=>`<li class="prrow"><a href="#page/${encodeURIComponent(p.id)}"><span class="prt">${esc(p.title||'Untitled page')}${sn?`<small class="prsn">${sn}</small>`:''}</span><span class="sb st-${p.status||'draft'}">${PRST[p.status||'draft']}</span><span class="prd">${fdS(p.updated)}</span></a>${arrows('data-mv',p.id,i,n)}</li>`;
+ const row=(p,i,n,sn)=>`<li class="prrow">${PR.arr&&n>1?`<span class="prgrip" data-grip="${esc(p.id)}" title="Drag to reorder" aria-hidden="true">⠿</span>`:''}<a href="#page/${encodeURIComponent(p.id)}"><span class="prt">${esc(p.title||'Untitled page')}${sn?`<small class="prsn">${sn}</small>`:''}</span><span class="sb st-${p.status||'draft'}">${PRST[p.status||'draft']}</span><span class="prd">${fdS(p.updated)}</span></a>${arrows('data-mv',p.id,i,n)}</li>`;
  if(filt){const terms=q.split(/\s+/).filter(Boolean);
   const hits=pages.filter(p=>(!st||(p.status||'draft')===st)&&terms.every(w=>(p.title+' '+prText(p)).toLowerCase().includes(w))).sort((a,b)=>(b.updated||0)-(a.updated||0));
   const snip=p=>{if(!terms.length){const c=chs.find(c=>c.id===p.chapter);return esc(c?c.title:'Unsorted')}const t=prText(p),i=t.toLowerCase().indexOf(terms[0]);if(i<0)return esc(t.slice(0,110));const s=Math.max(0,i-50);return (s?'…':'')+esc(t.slice(s,i))+'<mark>'+esc(t.slice(i,i+terms[0].length))+'</mark>'+esc(t.slice(i+terms[0].length,i+90))+'…'};
@@ -2467,6 +2472,22 @@ $('prList').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  else if(d.chedit)prChDlg(PR.items.find(x=>x.id===d.chedit));
  else if(d.mv){const p=PR.items.find(x=>x.id===d.mv);if(p)prMove(prCh().some(c=>c.id===p.chapter)?prPg(p.chapter):prOrphan(),p.id,+d.d)}
  else if(d.mvc)prMove(prCh(),d.mvc,+d.d)});
+/* drag a page by its grip to reorder it within its chapter (Arrange mode) */
+let prD=null;
+$('prList').addEventListener('pointerdown',e=>{const g=e.target.closest('.prgrip');if(!g||prD)return;e.preventDefault();const li=g.closest('li');
+ try{g.setPointerCapture(e.pointerId)}catch{}prD={li,g,ol:li.parentElement,y0:e.clientY,s0:scrollY,top0:li.getBoundingClientRect().top,y:e.clientY,raf:0};
+ li.classList.add('dragging');prD.ol.classList.add('dnd');document.body.classList.add('prdrag');navigator.vibrate?.(8)});
+const prDragAt=()=>{const D=prD;if(!D)return;const sibs=[...D.ol.children].filter(x=>x!==D.li);let before=null;
+ for(const s of sibs){const r=s.getBoundingClientRect();if(D.y<r.top+r.height/2){before=s;break}}
+ if(before!==D.li.nextElementSibling&&!(before===null&&D.li===D.ol.lastElementChild))D.ol.insertBefore(D.li,before);
+ D.li.style.transform='none';const cur=D.li.getBoundingClientRect().top;D.li.style.transform=`translateY(${D.top0+(D.y-D.y0)-cur}px)`};
+$('prList').addEventListener('pointermove',e=>{const D=prD;if(!D)return;D.y=e.clientY;prDragAt();
+ const edge=70,sp=e.clientY<edge?-(edge-e.clientY)/4:e.clientY>innerHeight-edge?(e.clientY-innerHeight+edge)/4:0;
+ cancelAnimationFrame(D.raf);if(sp){const step=()=>{if(prD!==D)return;scrollBy(0,sp);prDragAt();D.raf=requestAnimationFrame(step)};D.raf=requestAnimationFrame(step)}});
+const prDrop=async()=>{const D=prD;if(!D)return;prD=null;cancelAnimationFrame(D.raf);D.li.classList.remove('dragging');D.li.style.transform='';D.ol.classList.remove('dnd');document.body.classList.remove('prdrag');
+ const ids=[...D.ol.querySelectorAll('.prgrip')].map(g=>g.dataset.grip),list=ids.map(id=>PR.items.find(x=>x.id===id)).filter(Boolean);let moved=0;
+ for(const [k,x] of list.entries())if(x.order!==k){moved=1;await PR.put({...x,order:k})}PR.draw();if(moved)toast('Page order saved.')};
+$('prList').addEventListener('pointerup',prDrop);$('prList').addEventListener('pointercancel',prDrop);
 $('prQ').addEventListener('input',PR.draw);$('prS').addEventListener('change',PR.draw);
 $('prClr').onclick=()=>{$('prQ').value='';$('prS').value='';PR.draw()};
 $('prArr').onclick=()=>{PR.arr=!PR.arr;$('prQ').value='';$('prS').value='';PR.draw()};
