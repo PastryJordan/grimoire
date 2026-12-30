@@ -159,7 +159,7 @@ async function syncOnce(){const c=cfg();if(!c)return;if(!navigator.onLine){stSet
  }catch(e){console.error(e);
   if(e.rate){const w=e.wait||60;stSet({state:'syncing',msg:`GitHub asked for a breather. Carrying on in ${w<90?Math.ceil(w)+' seconds':Math.ceil(w/60)+' minutes'}.`,prog:null});soon(w*1000+3000);return}
   const bad=e.status===401||e.status===403||e.status===404;
-  stSet({state:bad?'auth':'error',msg:bad?'GitHub refused the key. Check it in Sync settings.':'Couldn’t reach GitHub. Your changes are safe on this device.',prog:null})}}
+  stSet({state:bad?'auth':'error',msg:bad?'GitHub refused the key. It may have expired: tap to renew it.':'Couldn’t reach GitHub. Your changes are safe on this device.',prog:null})}}
 
 /* keep photos on the device so they work offline */
 let pf=false;

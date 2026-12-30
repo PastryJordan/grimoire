@@ -811,6 +811,7 @@ body.medon{overflow:hidden}
 .tagsug li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:15px}
 .tagsug li:hover,.tagsug li.on{background:var(--well)}
 .tagsug li i{font-style:normal;margin-right:6px}.tagsug small{color:var(--soft);font-size:12px;white-space:nowrap}
+.keybox{display:grid;gap:10px;margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--well)}
 .bknag{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-8px 0 24px;padding:12px 16px;border-radius:14px;background:var(--panel);border:1px dashed var(--acc)}
 .bknag>span{font-size:24px}.bknag>div{flex:1;min-width:180px}.bknag b{display:block;font-size:15px}.bknag small{color:var(--soft)}
 .hbook{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:26px 0 40px}
@@ -868,6 +869,7 @@ body.medon{overflow:hidden}
   <a class="hrit" id="hRit" href="#ritual" aria-label="Daily ritual"></a>
   <div class="hread" id="hRead" role="navigation" aria-label="Currently reading" hidden></div>
   <button type="button" class="recapcta" id="hRecap" hidden></button>
+  <div class="bknag" id="hKey" hidden><span aria-hidden="true">🔑</span><div><b id="hKeyT"></b><small id="hKeyS"></small></div><a class="btn pri sm" id="hKeyGo" href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">Renew on GitHub</a><button type="button" class="ghost sm" id="hKeyN">Paste new key</button><button type="button" class="ghost sm" id="hKeyL">Later</button></div>
   <div class="bknag" id="hBk" hidden><span aria-hidden="true">🗝️</span><div><b id="hBkT"></b><small id="hBkS"></small></div><button type="button" class="pri sm" id="hBkGo">Back up now</button><button type="button" class="ghost sm" id="hBkL">Later</button></div>
   <section class="pad" aria-labelledby="padH">
     <div class="padhd"><h2 id="padH">Scratch pad</h2><span class="padst" id="padSt" aria-live="polite"></span><button type="button" class="ghost sm" id="padClr" hidden>Clear</button></div>
@@ -3767,6 +3769,16 @@ function bkDlg(){const docs=bkDocs(),nph=bkPhotoIds(docs).length,m=bkInfo(),rem=
 /* the gentle nudge on Home */
 function bkDue(){const m=bkInfo(),rem=m.rem||'sabbat',at=m.at||0;if(rem==='off'||!R.length||Date.now()<ls.get(BKSK,0))return false;
  if(rem==='month')return Date.now()-at>30*864e5;const s=sabList().filter(x=>x.d<=today()).pop();return !!s&&at<new Date(s.d+'T00:00').getTime()}
+/* GitHub key expiry: browsers can't read the date from GitHub, so it's entered once in Sync settings */
+const KEYL='grimoire-key-later',keyDays=()=>{const e=SETS().tokExp;if(!e)return null;return Math.round((new Date(e+'T00:00:00')-new Date(new Date().toDateString()))/864e5)};
+function drawHKey(){const el=$('hKey');if(!el)return;const st=window.GRIM?.status()||{},d=keyDays(),auth=st.state==='auth';
+ const later=+localStorage.getItem(KEYL)||0,unset=st.connected&&d==null;
+ const show=auth||(st.connected&&d!=null&&d<=14&&Date.now()>later)||(unset&&Date.now()>later);el.hidden=!show;if(!show)return;
+ $('hKeyGo').hidden=unset&&!auth;
+ $('hKeyT').textContent=auth?'GitHub stopped accepting your sync key. It has probably expired.':unset?'Add your GitHub key’s expiration date so I can remind you before it runs out.':d<0?`Your GitHub key expired ${-d===1?'yesterday':-d+' days ago'}. Syncing has stopped.`:d===0?'Your GitHub key expires today.':`Your GitHub key expires in ${d} day${d===1?'':'s'}.`;
+ $('hKeyS').textContent=auth||d!=null&&d<=0?'Your entries are safe on this device. Make a new key, then paste it here.':unset?'It’s on the key’s page on GitHub. Takes a few seconds.':'Regenerate it on GitHub (same settings), then paste the new key here.';
+ $('hKeyN').textContent=unset&&!auth?'Add the date':'Paste new key'}
+$('hKeyN').onclick=()=>syncDlg('key');$('hKeyL').onclick=()=>{localStorage.setItem(KEYL,Date.now()+3*864e5);drawHKey()};
 function drawHBk(){const el=$('hBk');if(!el)return;const due=bkDue(),m=bkInfo();el.hidden=!due;if(!due)return;
  const s=sabList().filter(x=>x.d<=today()).pop();
  $('hBkT').textContent=m.at?`Time to back up your book. Last backup: ${bkWhen(m.at)}.`:'Your book has never been backed up. It takes one tap.';
@@ -3912,7 +3924,7 @@ function flSnuff(){const F=RM.F;cur.flame=0;draft();rmUI();if(F&&!F.el.hidden)F.
 $('ritMedGo').addEventListener('click',()=>{const R=RM.R;if(R&&!R.done&&!R.flare)rmEnd();else if(cur.flame)flSnuff();else rmLight()});
 $('ritCv').addEventListener('pointerdown',e=>{const R=RM.R;if(!R||R.done||R.flare)return;const r=e.currentTarget.getBoundingClientRect();R.gust=Math.min(1,R.gust+.5);R.gx=e.clientX-r.left<r.width/2?1:-1});
 addEventListener('resize',()=>{if(DR.on&&RM.R&&!RM.raf)rmFrame(performance.now())});
-function drawHome(){PAD.show();drawHRead();drawHRit();drawHRecap();drawHBk();const d=new Date(),h=d.getHours(),m=moon(today(),hm(d));
+function drawHome(){PAD.show();drawHKey();drawHRead();drawHRit();drawHRecap();drawHBk();const d=new Date(),h=d.getHours(),m=moon(today(),hm(d));
  $('hHi').textContent=(h<5?'Late night':h<12?'Good morning':h<17?'Good afternoon':'Good evening')+' · '+d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
  if(m){$('hMoon').innerHTML=moonSvg(m.f);$('hPhase').textContent=PH[m.i];$('hSub').textContent=`${m.lit}% lit · day ${Math.floor(m.age)+1} of the lunar cycle`}
  {const {ph,sb}=upcoming(2),f=x=>new Date(x.t).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});$('hNext').textContent=[...ph.map(x=>[x.d,`${QN[x.q]} ${f(x)}`]),...sb.map(x=>[x.d,`${x.n} ${new Date(x.d+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}`])].sort((a,b)=>a[0].localeCompare(b[0])).map(x=>x[1]).join(' · ')}
@@ -4123,9 +4135,9 @@ function syncLine(st){if(st.update)return 'New version ready. Tap to refresh.';
   offline:'Offline. Everything’s saved on this device'+w,error:st.msg+w,auth:st.msg})[st.state]||''}
 function drawSync(){if(!window.GRIM)return;const st=GRIM.status(),el=$('status');el.dataset.s=st.update?'ok':st.state;el.textContent=syncLine(st);
  const d=$('syI');if(d){d.textContent=syncLine(st);const b=$('syBar');if(b){b.hidden=st.prog==null;b.firstChild.style.width=((st.prog||0)*100)+'%'}}}
-if(window.GRIM){GRIM.onStatus(drawSync);drawSync();setInterval(drawSync,60000)}
-$('status').addEventListener('click',()=>{if(window.GRIM?.status().update)GRIM.update();else syncDlg()});
-function syncDlg(){const st=window.GRIM?.status()||{},se=SETS(),bd=se.bdate||'';
+if(window.GRIM){GRIM.onStatus(st=>{drawSync();if((st?.state||GRIM.status().state)==="auth"||drawHKey.last==="auth")drawHKey();drawHKey.last=GRIM.status().state});drawSync();setInterval(drawSync,60000)}
+$('status').addEventListener('click',()=>{if(window.GRIM?.status().update)GRIM.update();else syncDlg(GRIM.status().state==='auth'?'key':undefined)});
+function syncDlg(focus){const st=window.GRIM?.status()||{},se=SETS(),bd=se.bdate||'';
  const setup=`<h3 style="margin:0">Connect your private repository</h3>
   <p class="note" style="margin:0">Your entries save on this device first, then sync to a <b>private</b> GitHub repository so your phone and computer share one book.</p>
   <ol class="syncsteps"><li>On GitHub, open <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b> and generate a new token.</li>
@@ -4136,7 +4148,12 @@ function syncDlg(){const st=window.GRIM?.status()||{},se=SETS(),bd=se.bdate||'';
   <div class="syncf"><label for="syTok">Access token</label><input id="syTok" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
   <div class="row"><button class="pri" id="syGo">Connect</button></div>`;
  const conn=`<p class="note" style="margin:0">Syncing with <b>${esc(st.repo||'')}</b>. Changes save here first and sync whenever there’s signal.</p>
-  <div class="row"><button class="pri" id="syNow">Sync now</button><button class="ghost" id="syOff">Disconnect this device</button></div>`;
+  <div class="row"><button class="pri" id="syNow">Sync now</button><button class="ghost" id="syOff">Disconnect this device</button></div>
+  <div class="keybox" id="syKeyBox"><h3 style="margin:0">🔑 Your GitHub key</h3>
+   <div class="syncf"><label for="syExp">Expires on <small class="muted">(shown on the <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">key’s page on GitHub</a>)</small></label><input id="syExp" type="date" value="${esc(se.tokExp||'')}"></div>
+   <p class="note" id="syExpN" style="margin:0"></p>
+   <div class="syncf"><label for="syNewTok">Replace with a new key <small class="muted">(after renewing it on GitHub)</small></label><input id="syNewTok" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+   <div class="row"><button class="ghost" id="syKeySave">Save key details</button></div></div>`;
  prDlg(`<h2>Sync &amp; settings</h2>
   <p id="syI" class="note" style="margin:0"></p><div id="syBar" class="syncbar" hidden><i></i></div>
   ${st.connected?conn:setup}
@@ -4161,6 +4178,12 @@ function syncDlg(){const st=window.GRIM?.status()||{},se=SETS(),bd=se.bdate||'';
   go.disabled=true;$('syI').textContent='Checking with GitHub…';
   try{await GRIM.connect({repo,token});toast('Connected. Your Grimoire syncs now.');syncDlg()}catch(e){$('syI').textContent=e.message;go.disabled=false}};
  const nw=$('syNow');if(nw)nw.onclick=()=>GRIM.sync();
+ const expN=()=>{const n=$('syExpN');if(!n)return;const v=$('syExp').value;if(!v){n.textContent='No date yet. Add it and I’ll remind you two weeks before.';return}const d=Math.round((new Date(v+'T00:00:00')-new Date(new Date().toDateString()))/864e5);n.textContent=d<0?'That date has passed. Renew the key on GitHub and paste the new one below.':d<=14?`Only ${d} day${d===1?'':'s'} left. Time to renew it.`:`${d} days left. I’ll remind you on the home page two weeks before.`};
+ if($('syExp')){expN();$('syExp').oninput=expN;if(focus==='key')setTimeout(()=>{$('syKeyBox').scrollIntoView({block:'center'});($('syExp').value?$('syNewTok'):$('syExp')).focus()},60);
+  $('syKeySave').onclick=async()=>{const b=$('syKeySave'),t=$('syNewTok').value.trim(),e=$('syExp').value;b.disabled=true;
+   try{if(t){$('syI').textContent='Checking the new key with GitHub…';await GRIM.connect({repo:st.repo,token:t});$('syNewTok').value=''}
+    await setsSave({tokExp:e||''});localStorage.removeItem(KEYL);drawHKey();toast(t?'New key saved. Syncing again.':'Saved. I’ll remind you before it expires.');if(t)GRIM.sync();syncDlg()}
+   catch(err){$('syI').textContent=err.message||'GitHub didn’t accept that key.';b.disabled=false}}}
  const off=$('syOff');if(off)off.onclick=async()=>{if(!confirm('Disconnect this device from sync? Your entries stay on this device.'))return;await GRIM.disconnect(false);syncDlg()};
  $('sySave').onclick=async()=>{const v=$('syBd').value;await setsSave({craft:$('syCraft').value.trim(),bdate:v||'',bday:v?v.slice(5):''});toast('Saved.');drawHome()}}
 
